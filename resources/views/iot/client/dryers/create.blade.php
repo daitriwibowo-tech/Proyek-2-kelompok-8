@@ -860,7 +860,7 @@
                 resendTargetBtn.disabled = true;
                 resendTargetBtn.classList.add('opacity-50');
                 try {
-                    await fetch(`/iot/client/dryers/${currentDryerId}/resend-target`, {
+                    await fetch(`/client/dryers/${currentDryerId}/resend-target`, {
                         method: 'POST',
                         headers: {
                             'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -887,7 +887,7 @@
             if (!currentDryerId) return;
 
             try {
-                const response = await fetch(`/iot/client/dryers/${currentDryerId}/target-status-per-device`, {
+                const response = await fetch(`/client/dryers/${currentDryerId}/target-status-per-device`, {
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 });
                 const data = await response.json();

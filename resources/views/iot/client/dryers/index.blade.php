@@ -685,7 +685,7 @@
         // Fallback polling every 4 seconds for ongoing dryers
         setInterval(() => {
             ongoingDryerIds.forEach(dryerId => {
-                fetch(`/iot/client/dryers/${dryerId}/history?page=1`)
+                fetch(`/client/dryers/${dryerId}/history?page=1`)
                     .then(res => res.json())
                     .then(res => {
                         if (res && res.data && res.data.length > 0) {

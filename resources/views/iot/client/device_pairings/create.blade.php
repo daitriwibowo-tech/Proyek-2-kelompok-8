@@ -300,7 +300,7 @@
     function startPolling(requestId) {
         pollingInterval = setInterval(async () => {
             try {
-                const response = await fetch(`/iot/client/device-pairings/request/${requestId}/status`, {
+                const response = await fetch(`/client/device-pairings/request/${requestId}/status`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'
                     }
@@ -461,7 +461,7 @@
     document.getElementById('cancelInstallBtn')?.addEventListener('click', async () => {
         if (currentRequestId) {
             try {
-                await fetch(`/iot/client/device-pairings/request/${currentRequestId}/cancel`, {
+                await fetch(`/client/device-pairings/request/${currentRequestId}/cancel`, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,

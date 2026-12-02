@@ -319,7 +319,7 @@
                 ONLINE
             </span>`;
                 actionButton = `
-                <a href="/iot/client/moisture-calibration/create/${device.id}" 
+                <a href="/client/moisture-calibration/create/${device.id}" 
                    class="flex-1 px-4 py-2.5 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors text-center flex items-center justify-center space-x-2">
                     <i class="fas fa-sliders-h"></i>
                     <span>Kalibrasi</span>
@@ -415,7 +415,7 @@
 
         async function checkRequestStatus(requestId, deviceId) {
             try {
-                const response = await fetch(`/iot/client/moisture-calibration/status/${requestId}`, {
+                const response = await fetch(`/client/moisture-calibration/status/${requestId}`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
@@ -453,7 +453,7 @@
             if (!confirm('Apakah Anda yakin ingin membatalkan request kalibrasi ini?')) return;
 
             try {
-                const response = await fetch(`/iot/client/moisture-calibration/cancel/${requestId}`, {
+                const response = await fetch(`/client/moisture-calibration/cancel/${requestId}`, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
@@ -525,7 +525,7 @@
         `;
 
             try {
-                const response = await fetch(`/iot/client/moisture-calibration/history/${iotPartnerId}`);
+                const response = await fetch(`/client/moisture-calibration/history/${iotPartnerId}`);
                 const data = await response.json();
 
                 if (data.success && data.data.length > 0) {

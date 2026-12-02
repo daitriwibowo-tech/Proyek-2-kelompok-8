@@ -1154,7 +1154,7 @@
         async function loadInitialData(targetPage = null) {
             try {
                 const pageToLoad = targetPage || currentPage || 1;
-                const response = await fetch(`/iot/client/dryers/${dryerId}/device/${devicePairingId}/websocket-data?page=${pageToLoad}`);
+                const response = await fetch(`/client/dryers/${dryerId}/device/${devicePairingId}/websocket-data?page=${pageToLoad}`);
                 const data = await response.json();
 
                 if (data.success) {

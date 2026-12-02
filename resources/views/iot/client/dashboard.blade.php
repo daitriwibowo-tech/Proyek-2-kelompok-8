@@ -746,7 +746,7 @@
                                 devicesHtml = '<p class="text-xs text-gray-400 italic">Belum ada perangkat terpasang di bed dryer ini.</p>';
                             }
 
-                            const showUrl = "{{ url('/iot/client/dryers') }}/" + session.id;
+                            const showUrl = "{{ url('/client/dryers') }}/" + session.id;
 
                             html += `
                                 <div id="dryer-card-${session.id}" class="bg-gray-50/70 rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm hover:shadow-md transition-all space-y-4 relative overflow-hidden">
@@ -825,7 +825,7 @@
                     if (data.offlineActiveDryerDevices.length > 0) {
                         let offlineListHtml = '';
                         data.offlineActiveDryerDevices.forEach(item => {
-                            const itemShowUrl = "{{ url('/iot/client/dryers') }}/" + item.dryer_id;
+                            const itemShowUrl = "{{ url('/client/dryers') }}/" + item.dryer_id;
                             offlineListHtml += `
                                 <div class="bg-white rounded-xl p-4 border border-rose-200 shadow-sm flex flex-col justify-between gap-3">
                                     <div>

@@ -405,7 +405,7 @@ class DryerTargetMqttService
         $iotDeviceId = $iotPartner->iot_device_id;
         $iotPartnerId = $iotPartner->id;
         
-        $topic = "SriPintar/IOT/target/{$iotTypeName}/{$iotDeviceId}/{$iotPartnerId}";
+        $topic = "proyek-dua/iot/target/{$iotTypeName}/{$iotDeviceId}/{$iotPartnerId}";
         
         Log::info('📤 Sending target command via MQTT', [
             'topic' => $topic,

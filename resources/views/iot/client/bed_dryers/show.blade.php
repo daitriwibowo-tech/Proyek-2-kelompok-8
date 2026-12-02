@@ -476,7 +476,7 @@
     async function loadAvailableDevices() {
         const listContainer = document.getElementById('available-devices-list');
         try {
-            const response = await fetch(`/iot/client/bed_dryers/${bedDryerId}/available-devices`, {
+            const response = await fetch(`/client/bed_dryers/${bedDryerId}/available-devices`, {
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest'
@@ -549,7 +549,7 @@
         if (!confirm('Apakah Anda yakin ingin memasang perangkat IoT ini ke unit Bed Dryer?')) return;
 
         try {
-            const response = await fetch('/iot/client/device-pairings/quick-pair', {
+            const response = await fetch('/client/device-pairings/quick-pair', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -609,7 +609,7 @@
         if (pollingInterval) clearInterval(pollingInterval);
         pollingInterval = setInterval(async () => {
             try {
-                const res = await fetch(`/iot/client/device-pairings/request/${requestId}/status`, {
+                const res = await fetch(`/client/device-pairings/request/${requestId}/status`, {
                     headers: {
                         'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest'
@@ -641,7 +641,7 @@
     async function cancelPairingRequest(requestId) {
         if (!confirm('Batal memproses pemasangan?')) return;
         try {
-            await fetch(`/iot/client/device-pairings/request/${requestId}/cancel`, {
+            await fetch(`/client/device-pairings/request/${requestId}/cancel`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

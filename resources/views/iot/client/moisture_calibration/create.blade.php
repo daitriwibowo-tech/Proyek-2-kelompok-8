@@ -400,7 +400,7 @@
             function startPolling(requestId) {
                 pollingInterval = setInterval(async () => {
                     try {
-                        const response = await fetch(`/iot/client/moisture-calibration/status/${requestId}`, {
+                        const response = await fetch(`/client/moisture-calibration/status/${requestId}`, {
                             headers: {
                                 'X-Requested-With': 'XMLHttpRequest'
                             }
@@ -576,7 +576,7 @@
             document.getElementById('cancelCalibrationBtn')?.addEventListener('click', async () => {
                 if (currentRequestId) {
                     try {
-                        const response = await fetch(`/iot/client/moisture-calibration/cancel/${currentRequestId}`, {
+                        const response = await fetch(`/client/moisture-calibration/cancel/${currentRequestId}`, {
                             method: 'POST',
                             headers: {
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,

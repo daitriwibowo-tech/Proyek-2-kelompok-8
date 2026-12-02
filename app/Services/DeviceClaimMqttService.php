@@ -188,7 +188,7 @@ class DeviceClaimMqttService
 
         // Build topic
         $iotTypeName = strtolower($device->iotType->name ?? 'unknown');
-        $topic = "SriPintar/IOT/claim_command/{$iotTypeName}/{$device->id}";
+        $topic = "proyek-dua/iot/claim_command/{$iotTypeName}/{$device->id}";
 
         // Update request with latest payload
         $request->update([

@@ -465,7 +465,7 @@
                 if (pollingInterval) clearInterval(pollingInterval);
                 pollingInterval = setInterval(async () => {
                     try {
-                        const response = await fetch(`/iot/admin/device-claim/request/${requestId}/status`, {
+                        const response = await fetch(`/admin/device-claim/request/${requestId}/status`, {
                             headers: {
                                 'X-Requested-With': 'XMLHttpRequest'
                             }
@@ -616,7 +616,7 @@
             document.getElementById('cancelClaimBtn')?.addEventListener('click', async () => {
                 if (currentRequestId) {
                     try {
-                        await fetch(`/iot/admin/device-claim/request/${currentRequestId}/cancel`, {
+                        await fetch(`/admin/device-claim/request/${currentRequestId}/cancel`, {
                             method: 'POST',
                             headers: {
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')

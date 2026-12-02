@@ -261,7 +261,7 @@ class DevicePairingMqttService
 
         // Build topic
         $iotTypeName = strtolower($iotPartner->iotDevice->iotType->name ?? 'unknown');
-        $topic = "SriPintar/IOT/pairing/{$iotTypeName}/{$iotPartner->iot_device_id}/{$iotPartner->id}";
+        $topic = "proyek-dua/iot/pairing/{$iotTypeName}/{$iotPartner->iot_device_id}/{$iotPartner->id}";
 
         // Update request with latest payload
         $request->update([

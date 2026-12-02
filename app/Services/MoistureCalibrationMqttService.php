@@ -163,7 +163,7 @@ class MoistureCalibrationMqttService
     ): void {
         
         $iotTypeName = strtolower($iotPartner->iotDevice->iotType->name ?? 'unknown');
-        $topic = "SriPintar/IOT/calibration/{$iotTypeName}/{$iotPartner->iot_device_id}/{$iotPartner->id}";
+        $topic = "proyek-dua/iot/calibration/{$iotTypeName}/{$iotPartner->iot_device_id}/{$iotPartner->id}";
 
         $request->update([
             'payload' => $payload,

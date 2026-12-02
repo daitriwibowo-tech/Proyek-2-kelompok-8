@@ -1330,7 +1330,7 @@
 
     function changePage(page) {
         if (page < 1 || page > totalPages || page === currentPage) return;
-        fetch(`/iot/client/dryers/${dryerId}/history?page=${page}`)
+        fetch(`/client/dryers/${dryerId}/history?page=${page}`)
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
@@ -1398,7 +1398,7 @@
                         <span class="font-bold text-gray-800 text-xs">${escapeHtml(device.device_name)}</span>
                         <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-100 text-blue-700">${escapeHtml(device.iot_type_name)}</span>
                     </div>
-                    <a href="/iot/client/dryers/${dryerId}/device/${device.id}" class="px-2.5 py-1 text-[11px] font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 transition-all flex items-center gap-1 shadow-2xs">
+                    <a href="/client/dryers/${dryerId}/device/${device.id}" class="px-2.5 py-1 text-[11px] font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 transition-all flex items-center gap-1 shadow-2xs">
                         <i class="fas fa-chart-line text-[10px]"></i> Detail
                     </a>
                 </div>
@@ -1553,7 +1553,7 @@
     // ============================================
     async function loadInitialData() {
         try {
-            const response = await fetch(`/iot/client/dryers/${dryerId}/websocket-data`);
+            const response = await fetch(`/client/dryers/${dryerId}/websocket-data`);
             const data = await response.json();
             
             if (data.success) {

@@ -1,0 +1,21 @@
+penggunaan wifi pada esp
+ssid"nama_wifi", pw"sandi_wifi"
+contoh:
+ssid"Idk", pw"I Love IDK"
+ssid"GtwWho", pw"mie ayam goreng"
+ssid"TIARA KOST 2", pw"02122009"
+ssid"TOKO AL-AMIN", pw"22071971"
+ssid"Mahasiswa", pw"@Keretacepat2023"
+ssid"Jaringan", pw"POPOPOPO"
+ssid"Realme8", pw"12345678"
+ssid"UBAY", pw"bahrul1234"
+ssid"RAS", pw"putin098"
+
+menjalankan aplikasi repo faqih
+php artisan mqtt:subscribe
+php artisan serve
+php artisan schedule:work
+php artisan reverb:start
+php artisan queue:work
+php artisan queue:work redis --tries=3 --timeout=60
+php artisan mqtt:guardian

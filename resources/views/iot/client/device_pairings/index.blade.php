@@ -447,7 +447,7 @@
                 </div>
             `;
             } else if (!isPaired && !hasPending) {
-                const pairUrl = `/iot/client/device-pairings/${device.id}/create`;
+                const pairUrl = `/client/device-pairings/${device.id}/create`;
                 pairingSection = `
                 <div class="bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-3">
                     <div class="flex items-start justify-between">
@@ -655,7 +655,7 @@
 
         async function checkRequestStatus(requestId, deviceId) {
             try {
-                const response = await fetch(`/iot/client/device-pairings/request/${requestId}/status`, {
+                const response = await fetch(`/client/device-pairings/request/${requestId}/status`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
@@ -702,7 +702,7 @@
             if (!confirm('Batalkan request ini?')) return;
 
             try {
-                const response = await fetch(`/iot/client/device-pairings/request/${requestId}/cancel`, {
+                const response = await fetch(`/client/device-pairings/request/${requestId}/cancel`, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
@@ -743,7 +743,7 @@
 
             const form = document.createElement('form');
             form.method = 'POST';
-            form.action = `/iot/client/device-pairings/${device.pairing.id}`;
+            form.action = `/client/device-pairings/${device.pairing.id}`;
 
             const csrfInput = document.createElement('input');
             csrfInput.type = 'hidden';

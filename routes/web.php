@@ -40,7 +40,13 @@ use App\Http\Controllers\Iot\Technician\TechnicianController as IotTechnicianCon
 
 use App\Http\Middleware\CheckRole;
 
-Route::prefix('iot')->name('iot.')->group(function () {
+Route::get('/', function () {
+    return auth()->check()
+        ? redirect()->route('iot.dashboard')
+        : redirect()->route('iot.login');
+});
+
+Route::name('iot.')->group(function () {
 
     Route::middleware('guest')->group(function () {
         Route::get('/login', [IotAuthController::class, 'showLogin'])->name('login');

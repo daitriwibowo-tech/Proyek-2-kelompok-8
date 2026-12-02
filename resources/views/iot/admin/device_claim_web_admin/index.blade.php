@@ -505,7 +505,7 @@
     function cancelPendingRequest(requestId) {
         if (!confirm('Apakah Anda yakin ingin membatalkan request claim ini?')) return;
         
-        fetch(`/iot/admin/device-claim-web-admin/request/${requestId}/cancel`, {
+        fetch(`/admin/device-claim-web-admin/request/${requestId}/cancel`, {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -528,7 +528,7 @@
     }
     
     function retryClaimRequest(requestId) {
-        fetch(`/iot/admin/device-claim-web-admin/request/${requestId}/retry`, {
+        fetch(`/admin/device-claim-web-admin/request/${requestId}/retry`, {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -555,7 +555,7 @@
         unclaimDeviceName = deviceName;
         
         document.getElementById('unclaimDeviceName').innerHTML = `Apakah yakin ingin menghapus claim device <strong>${escapeHtml(deviceName)}</strong>?`;
-        document.getElementById('unclaimForm').action = `/iot/admin/device-claim-web-admin/${deviceId}/destroy`;
+        document.getElementById('unclaimForm').action = `/admin/device-claim-web-admin/${deviceId}/destroy`;
         
         const modal = document.getElementById('unclaimModal');
         modal.classList.remove('hidden');

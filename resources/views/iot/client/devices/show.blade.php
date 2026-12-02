@@ -720,7 +720,7 @@
         // ==================== RENDER LOG STATUS DENGAN DURASI & PAGINATION ====================
         async function loadStatusLogsWithDuration(page = 1) {
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/status-logs-with-duration?page=${page}`, {
+                const response = await fetch(`/client/devices/${deviceId}/status-logs-with-duration?page=${page}`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
@@ -837,7 +837,7 @@
         // ==================== LOAD DATA DEVICE ====================
         async function loadDeviceData() {
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/data`, {
+                const response = await fetch(`/client/devices/${deviceId}/data`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
@@ -1041,7 +1041,7 @@
             if (!isSpr) return;
 
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/calibration-history?page=${page}`, {
+                const response = await fetch(`/client/devices/${deviceId}/calibration-history?page=${page}`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
@@ -1116,7 +1116,7 @@
         // ==================== STATUS HISTORY CHART & TIMELINE ====================
         async function loadStatusHistory() {
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/status-history?days=7`, {
+                const response = await fetch(`/client/devices/${deviceId}/status-history?days=7`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json'
@@ -1324,7 +1324,7 @@
             showProgressModal('Pasang Perangkat', 'pair');
 
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/pair`, {
+                const response = await fetch(`/client/devices/${deviceId}/pair`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1359,7 +1359,7 @@
             showProgressModal('Lepas Perangkat', 'unpair');
 
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/unpair`, {
+                const response = await fetch(`/client/devices/${deviceId}/unpair`, {
                     method: 'DELETE',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
@@ -1408,7 +1408,7 @@
             showProgressModal('Kalibrasi Moisture', 'calibration');
 
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/calibrate`, {
+                const response = await fetch(`/client/devices/${deviceId}/calibrate`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1445,9 +1445,9 @@
                 try {
                     let url;
                     if (currentAction === 'calibration') {
-                        url = `/iot/client/devices/calibration/${currentRequestId}/status`;
+                        url = `/client/devices/calibration/${currentRequestId}/status`;
                     } else {
-                        url = `/iot/client/devices/request/${currentRequestId}/status`;
+                        url = `/client/devices/request/${currentRequestId}/status`;
                     }
 
                     const response = await fetch(url, {
@@ -1555,9 +1555,9 @@
             try {
                 let url;
                 if (currentAction === 'calibration') {
-                    url = `/iot/client/devices/calibration/${currentRequestId}/cancel`;
+                    url = `/client/devices/calibration/${currentRequestId}/cancel`;
                 } else {
-                    url = `/iot/client/devices/request/${currentRequestId}/cancel`;
+                    url = `/client/devices/request/${currentRequestId}/cancel`;
                 }
 
                 await fetch(url, {
@@ -1663,7 +1663,7 @@
             }
 
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/calibrate-agitator`, {
+                const response = await fetch(`/client/devices/${deviceId}/calibrate-agitator`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1737,7 +1737,7 @@
             }
 
             try {
-                const response = await fetch(`/iot/client/devices/${deviceId}/calibrate-blower`, {
+                const response = await fetch(`/client/devices/${deviceId}/calibrate-blower`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

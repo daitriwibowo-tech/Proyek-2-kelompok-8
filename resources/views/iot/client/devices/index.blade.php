@@ -330,7 +330,7 @@
             const isDrying = device.is_drying;
             const isSpr = device.iot_type_id === 1;
             const showCalibration = isSpr;
-            const showUrl = `/iot/client/devices/${device.id}`;
+            const showUrl = `/client/devices/${device.id}`;
 
             // Status badge
             let statusBadge = '';
