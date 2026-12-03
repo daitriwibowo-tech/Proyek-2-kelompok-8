@@ -156,4 +156,3 @@ class MqttGuardian extends Command
         } catch (\Exception $e) {
         }
     }
-}

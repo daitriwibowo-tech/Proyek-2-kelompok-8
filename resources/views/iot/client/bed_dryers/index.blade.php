@@ -457,7 +457,7 @@
         }
     }
 
-    const bedDryerApiUrl = "{{ url('iot/client/bed_dryers') }}";
+    const bedDryerApiUrl = "{{ url('client/bed_dryers') }}";
 
     document.querySelectorAll('.bed-dryer-card').forEach(card => {
         card.addEventListener('click', function(e) {

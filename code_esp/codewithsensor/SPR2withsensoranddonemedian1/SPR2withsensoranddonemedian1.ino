@@ -21,8 +21,8 @@ BluetoothSerial SerialBT;
 const char* mqtt_broker = "broker.hivemq.com";
 const int mqtt_port = 1883;
 const char* iot_type = "spr";
-const char* device_id = "7";
-const char* device_name = "sri_tmb_test300_007";
+const char* device_id = "1";
+const char* device_name = "sri_tmb_test400_001";
 
 // ==================== KONFIGURASI DHT22 (SENSOR UDARA RUANG) ====================
 #define DHTPIN1 4    // Pin Data Sensor DHT22 Pertama
