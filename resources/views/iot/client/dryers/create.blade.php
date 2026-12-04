@@ -40,7 +40,7 @@
                     <p class="text-sm font-bold text-white" id="progressPercentageText">0% Lengkap</p>
                 </div>
                 <div class="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center font-bold text-xs text-white">
-                    <span id="progressStepCount">0/4</span>
+                    <span id="progressStepCount">0/5</span>
                 </div>
             </div>
         </div>
@@ -227,91 +227,13 @@
         </div>
 
         {{-- LANGKAH 4: KALIBRASI JARAK JAUH --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6 space-y-5">
-            <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
-                <span class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">4</span>
-                <h3 class="font-bold text-gray-900 text-base">Kalibrasi Jarak Jauh</h3>
-            </div>
-
-            <p class="text-xs text-gray-500">Masukkan nilai parameter kalibrasi sensor kelembapan (kadar air) untuk pengeringan ini.</p>
-
-            <div class="space-y-4">
-                <!-- Kadar Air Bawah -->
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
-                        Kadar Air Bawah (%) <span class="text-rose-500">*</span>
-                    </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div>
-                            <span class="block text-[11px] text-gray-400 mb-1 font-semibold">Sensor 1 (X1)</span>
-                            <div class="relative">
-                                <input type="number" step="0.1" min="0" max="100" name="kalibrasi_jarak_jauh[lower][]" class="calibration-input w-full py-2 px-3 pr-8 rounded-xl border border-gray-200 focus:border-primary focus:ring-primary text-xs font-bold text-gray-800 bg-gray-50/50 focus:bg-white transition-all" placeholder="0.0" required>
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">%</span>
-                            </div>
-                        </div>
-                        <div>
-                            <span class="block text-[11px] text-gray-400 mb-1 font-semibold">Sensor 2 (X2)</span>
-                            <div class="relative">
-                                <input type="number" step="0.1" min="0" max="100" name="kalibrasi_jarak_jauh[lower][]" class="calibration-input w-full py-2 px-3 pr-8 rounded-xl border border-gray-200 focus:border-primary focus:ring-primary text-xs font-bold text-gray-800 bg-gray-50/50 focus:bg-white transition-all" placeholder="0.0" required>
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">%</span>
-                            </div>
-                        </div>
-                        <div>
-                            <span class="block text-[11px] text-gray-400 mb-1 font-semibold">Sensor 3 (X3)</span>
-                            <div class="relative">
-                                <input type="number" step="0.1" min="0" max="100" name="kalibrasi_jarak_jauh[lower][]" class="calibration-input w-full py-2 px-3 pr-8 rounded-xl border border-gray-200 focus:border-primary focus:ring-primary text-xs font-bold text-gray-800 bg-gray-50/50 focus:bg-white transition-all" placeholder="0.0" required>
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">%</span>
-                            </div>
-                        </div>
-                        <div>
-                            <span class="block text-[11px] text-gray-400 mb-1 font-semibold">Sensor 4 (X4)</span>
-                            <div class="relative">
-                                <input type="number" step="0.1" min="0" max="100" name="kalibrasi_jarak_jauh[lower][]" class="calibration-input w-full py-2 px-3 pr-8 rounded-xl border border-gray-200 focus:border-primary focus:ring-primary text-xs font-bold text-gray-800 bg-gray-50/50 focus:bg-white transition-all" placeholder="0.0" required>
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">%</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Kadar Air Atas -->
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
-                        Kadar Air Atas (%) <span class="text-rose-500">*</span>
-                    </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div>
-                            <span class="block text-[11px] text-gray-400 mb-1 font-semibold">Sensor 1 (Y1)</span>
-                            <div class="relative">
-                                <input type="number" step="0.1" min="0" max="100" name="kalibrasi_jarak_jauh[upper][]" class="calibration-input w-full py-2 px-3 pr-8 rounded-xl border border-gray-200 focus:border-primary focus:ring-primary text-xs font-bold text-gray-800 bg-gray-50/50 focus:bg-white transition-all" placeholder="0.0" required>
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">%</span>
-                            </div>
-                        </div>
-                        <div>
-                            <span class="block text-[11px] text-gray-400 mb-1 font-semibold">Sensor 2 (Y2)</span>
-                            <div class="relative">
-                                <input type="number" step="0.1" min="0" max="100" name="kalibrasi_jarak_jauh[upper][]" class="calibration-input w-full py-2 px-3 pr-8 rounded-xl border border-gray-200 focus:border-primary focus:ring-primary text-xs font-bold text-gray-800 bg-gray-50/50 focus:bg-white transition-all" placeholder="0.0" required>
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">%</span>
-                            </div>
-                        </div>
-                        <div>
-                            <span class="block text-[11px] text-gray-400 mb-1 font-semibold">Sensor 3 (Y3)</span>
-                            <div class="relative">
-                                <input type="number" step="0.1" min="0" max="100" name="kalibrasi_jarak_jauh[upper][]" class="calibration-input w-full py-2 px-3 pr-8 rounded-xl border border-gray-200 focus:border-primary focus:ring-primary text-xs font-bold text-gray-800 bg-gray-50/50 focus:bg-white transition-all" placeholder="0.0" required>
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">%</span>
-                            </div>
-                        </div>
-                        <div>
-                            <span class="block text-[11px] text-gray-400 mb-1 font-semibold">Sensor 4 (Y4)</span>
-                            <div class="relative">
-                                <input type="number" step="0.1" min="0" max="100" name="kalibrasi_jarak_jauh[upper][]" class="calibration-input w-full py-2 px-3 pr-8 rounded-xl border border-gray-200 focus:border-primary focus:ring-primary text-xs font-bold text-gray-800 bg-gray-50/50 focus:bg-white transition-all" placeholder="0.0" required>
-                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">%</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+            @include('iot.client.dryers.partials.remote-calibration-spr', [
+                'idPrefix' => 'create',
+                'stepNumber' => 4,
+            ])
         </div>
-        
+
         {{-- Validation Hint & Submit Button --}}
         <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="text-xs text-gray-500 flex items-center gap-2">
@@ -409,6 +331,20 @@
         const progressStepCount = document.getElementById('progressStepCount');
         const formValidationHintText = document.getElementById('formValidationHintText');
 
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let createSprCalibration = null;
+        createSprCalibration = window.SprRemoteCalibration.init('create', {
+            onChange: () => updateFormProgress(),
+        });
+
         // Target Presets
         document.querySelectorAll('.preset-target-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -433,6 +369,7 @@
             const selectedWarehouseId = warehouseSelect.value;
             bedDryerSelect.value = '';
             bedDryerInfoPanel.classList.add('hidden');
+            createSprCalibration?.render(null);
 
             if (!selectedWarehouseId) {
                 bedDryerSelect.disabled = true;
@@ -462,6 +399,7 @@
             const selectedOpt = bedDryerSelect.options[bedDryerSelect.selectedIndex];
             if (!selectedOpt || !selectedOpt.value) {
                 bedDryerInfoPanel.classList.add('hidden');
+                createSprCalibration?.render(null);
                 updateFormProgress();
                 return;
             }
@@ -485,13 +423,13 @@
                 devices.forEach(dev => {
                     let offsetHtml = '';
                     if (dev.moisture_offset) {
-                        offsetHtml += `<div><span class="text-gray-400">Kalibrasi Moisture:</span> <strong class="text-gray-800">${dev.moisture_offset}</strong></div>`;
+                        offsetHtml += `<div><span class="text-gray-400">Kalibrasi Moisture:</span> <strong class="text-gray-800">${escapeHtml(dev.moisture_offset)}</strong></div>`;
                     }
                     if (dev.agitator_offset) {
-                        offsetHtml += `<div><span class="text-gray-400">Kalibrasi Agitator:</span> <strong class="text-gray-800">${dev.agitator_offset}</strong></div>`;
+                        offsetHtml += `<div><span class="text-gray-400">Kalibrasi Agitator:</span> <strong class="text-gray-800">${escapeHtml(dev.agitator_offset)}</strong></div>`;
                     }
                     if (dev.blower_offset) {
-                        offsetHtml += `<div><span class="text-gray-400">Kalibrasi Blower:</span> <strong class="text-gray-800">${dev.blower_offset}</strong></div>`;
+                        offsetHtml += `<div><span class="text-gray-400">Kalibrasi Blower:</span> <strong class="text-gray-800">${escapeHtml(dev.blower_offset)}</strong></div>`;
                     }
 
                     let sensorBadges = '';
@@ -499,8 +437,8 @@
                         dev.sensor_types.forEach(s => {
                             sensorBadges += `
                                 <span class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded-md border border-gray-200 text-[11px] text-gray-700 font-medium">
-                                    <span class="material-symbols-outlined text-[13px] text-primary">${s.icon}</span>
-                                    ${s.name}
+                                    <span class="material-symbols-outlined text-[13px] text-primary">${escapeHtml(s.icon)}</span>
+                                    ${escapeHtml(s.name)}
                                 </span>
                             `;
                         });
@@ -509,7 +447,7 @@
                     pairedDevicesContainer.innerHTML += `
                         <div class="bg-white p-3.5 rounded-xl border border-gray-200/80 space-y-2">
                             <div class="flex items-center justify-between">
-                                <span class="font-bold text-gray-800 text-xs">${dev.device_name} (${dev.iot_type})</span>
+                                <span class="font-bold text-gray-800 text-xs">${escapeHtml(dev.device_name)} (${escapeHtml(dev.iot_type)})</span>
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${dev.is_online ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200'}">
                                     ${dev.is_online ? 'Online' : 'Offline'}
                                 </span>
@@ -525,6 +463,7 @@
                 });
             }
 
+            createSprCalibration?.render(devices);
             bedDryerInfoPanel.classList.remove('hidden');
             updateFormProgress();
         });
@@ -675,7 +614,7 @@
         // 4. Form Completion Progress Tracker & Validation
         function updateFormProgress() {
             let stepsComplete = 0;
-            const totalSteps = 4;
+            const totalSteps = 5;
             const isBedDryerSelected = bedDryerSelect.value !== '';
             const targetVal = parseFloat(targetMoistureInput.value) || 0;
             const isTargetValid = targetVal > 0 && targetVal <= 100;
@@ -693,10 +632,13 @@
                 isCompositionValid = Math.abs(sumWeight - weightVal) <= 0.5;
             }
 
+            const isCalibrationValid = createSprCalibration ? createSprCalibration.isValid() : false;
+
             if (isBedDryerSelected) stepsComplete++;
             if (isTargetValid) stepsComplete++;
             if (isWeightValid) stepsComplete++;
             if (isGrainSelected && isCompositionValid) stepsComplete++;
+            if (isCalibrationValid) stepsComplete++;
 
             const percentage = Math.round((stepsComplete / totalSteps) * 100);
             formProgressBar.style.width = `${percentage}%`;
@@ -713,7 +655,7 @@
             } else {
                 submitBtn.disabled = true;
                 submitBtn.className = 'inline-flex items-center justify-center px-6 py-2.5 bg-gray-300 text-gray-500 cursor-not-allowed rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all gap-2';
-                
+
                 let hintMsg = 'Lengkapi isian berikut: ';
                 const missing = [];
                 if (!isBedDryerSelected) missing.push('Pilih Gudang & Bed Dryer');
@@ -721,7 +663,8 @@
                 if (!isWeightValid) missing.push('Berat Awal Gabah (>0 kg)');
                 if (!isGrainSelected) missing.push('Pilih Jenis Gabah');
                 else if (!isCompositionValid) missing.push('Total Komposisi Manual Harus 100%');
-                
+                if (!isCalibrationValid) missing.push('Kalibrasi Jarak Jauh');
+
                 formValidationHintText.textContent = hintMsg + missing.join(', ');
                 formValidationHintText.className = 'text-xs text-rose-500 font-semibold';
             }
@@ -1007,7 +950,7 @@
             fetchPerDeviceStatus();
         }
 
-        // Initialize progress state on load
+        // Initialize progress state on load (SPR cards auto-initialized via SprRemoteCalibration)
         updateFormProgress();
     });
 </script>

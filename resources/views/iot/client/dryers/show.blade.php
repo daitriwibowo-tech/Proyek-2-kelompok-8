@@ -471,7 +471,7 @@
 
 <!-- Modal Input Berat Akhir -->
 <div id="finalWeightModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in border border-gray-100">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl animate-fade-in border border-gray-100">
         <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
             <div class="flex items-center gap-2 text-gray-800">
                 <i class="fas fa-weight-hanging text-amber-600 text-lg"></i>
@@ -506,6 +506,13 @@
                 <p class="text-[11px] text-gray-400 mt-1">Maksimal: {{ $dryer->initial_weight }} kg</p>
             </div>
 
+            <div class="pt-2">
+                @include('iot.client.dryers.partials.remote-calibration-spr', [
+                    'idPrefix' => 'final_weight',
+                    'devices' => $calibrationDevices ?? [],
+                ])
+            </div>
+
             <div class="flex gap-3 pt-2">
                 <button type="submit" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs shadow-md transition-all">
                     <i class="fas fa-save mr-1"></i> Simpan Berat Akhir
@@ -520,7 +527,7 @@
 
 <!-- Modal Selesaikan Pengeringan -->
 <div id="completeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in border border-gray-100 space-y-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl animate-fade-in border border-gray-100 space-y-4">
         <div class="flex items-center justify-between border-b border-gray-100 pb-3">
             <div class="flex items-center gap-2 text-gray-800">
                 <i class="fas fa-check-circle text-emerald-600 text-lg"></i>
@@ -572,6 +579,14 @@
                     class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
                     placeholder="Masukkan berat akhir dalam kg">
                 <p class="text-[11px] text-gray-400 mt-1" id="weight_hint">Maksimal: {{ $dryer->initial_weight }} kg</p>
+            </div>
+
+            <!-- Input Kalibrasi Jarak Jauh -->
+            <div id="complete_calibration_container" class="pt-2">
+                @include('iot.client.dryers.partials.remote-calibration-spr', [
+                    'idPrefix' => 'complete',
+                    'devices' => $calibrationDevices ?? [],
+                ])
             </div>
 
             <!-- Checkbox Waktu Kustom -->
@@ -1695,13 +1710,19 @@
         const completeOption = document.getElementById('option_complete');
         const weightContainer = document.getElementById('final_weight_container');
         const weightInput = document.getElementById('final_weight');
-        
+        const calibrationContainer = document.getElementById('complete_calibration_container');
+        const completeCalibration = window.SprRemoteCalibration?.instances?.['complete'];
+
         if (completeOption && completeOption.checked) {
             if (weightContainer) weightContainer.style.display = 'block';
             if (weightInput) weightInput.required = true;
+            if (calibrationContainer) calibrationContainer.style.display = 'block';
+            completeCalibration?.setRequired(true);
         } else {
             if (weightContainer) weightContainer.style.display = 'none';
             if (weightInput) weightInput.required = false;
+            if (calibrationContainer) calibrationContainer.style.display = 'none';
+            completeCalibration?.setRequired(false);
         }
     }
 

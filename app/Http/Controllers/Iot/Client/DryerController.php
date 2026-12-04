@@ -196,44 +196,47 @@ class DryerController extends Controller
             $activePairing = $bedDryer->getCurrentActiveDevicePairing();
             $iotPartner = $activePairing?->iotPartner;
             $device = $iotPartner?->iotDevice;
-            if ($device) {
-                $bedDryer->device_name = $device->device_name ?? 'Unknown Device';
+            $bedDryer->device_name = $device->device_name ?? 'Unknown Device';
 
-                $bedDryer->paired_devices = $bedDryer->activeDevicePairings
-                    ->map(function($inst) {
-                        $partner = $inst->iotPartner;
-                        if (!$partner || !$partner->iotDevice) {
-                            return null;
-                        }
-                        $device = $partner->iotDevice;
-                        $iotTypeName = $device->iotType->name ?? '';
+            $bedDryer->paired_devices = $bedDryer->activeDevicePairings
+                ->map(function($inst) {
+                    $partner = $inst->iotPartner;
+                    if (!$partner || !$partner->iotDevice) {
+                        return null;
+                    }
+                    $device = $partner->iotDevice;
+                    $iotTypeName = $device->iotType->name ?? '';
+                    $iotTypeId = $device->iot_type_id ?? null;
+                    $isSpr = $this->isSprIotType($iotTypeId, $iotTypeName);
 
-                        $isOnline = $this->pairingMqttService->isDeviceOnline($partner);
+                    $isOnline = $this->pairingMqttService->isDeviceOnline($partner);
 
-                        $moistureOffset = null;
-                        $agitatorOffset = null;
-                        $blowerOffset = null;
+                    $moistureOffset = null;
+                    $agitatorOffset = null;
+                    $blowerOffset = null;
 
-                        if (in_array(strtolower($iotTypeName), ['spr', 'sensor all-in-one'])) {
-                            $moistureOffset = number_format($partner->getCurrentMoistureOffset(), 2) . ' %';
-                        } elseif (in_array(strtolower($iotTypeName), ['spha', 'aktuator agitator & blower', 'burner'])) {
-                            $agitatorCal = \App\Models\AgitatorThresholdCalibration::where('iot_partner_id', $partner->id)->with('operatorType')->latest()->first();
-                            $blowerCal = \App\Models\BlowerThresholdCalibration::where('iot_partner_id', $partner->id)->with('operatorType')->latest()->first();
-                            $agitatorOffset = $agitatorCal ? ($agitatorCal->operatorType->symbol . ' ' . number_format($agitatorCal->threshold_value, 2)) : 'Belum Diatur';
-                            $blowerOffset = $blowerCal ? ($blowerCal->operatorType->symbol . ' ' . number_format($blowerCal->threshold_value, 2)) : 'Belum Diatur';
-                        }
+                    if (in_array(strtolower($iotTypeName), ['spr', 'sensor all-in-one', 'spr & spha'])) {
+                        $moistureOffset = number_format($partner->getCurrentMoistureOffset(), 2) . ' %';
+                    } elseif (in_array(strtolower($iotTypeName), ['spha', 'aktuator agitator & blower', 'burner'])) {
+                        $agitatorCal = \App\Models\AgitatorThresholdCalibration::where('iot_partner_id', $partner->id)->with('operatorType')->latest()->first();
+                        $blowerCal = \App\Models\BlowerThresholdCalibration::where('iot_partner_id', $partner->id)->with('operatorType')->latest()->first();
+                        $agitatorOffset = $agitatorCal ? ($agitatorCal->operatorType->symbol . ' ' . number_format($agitatorCal->threshold_value, 2)) : 'Belum Diatur';
+                        $blowerOffset = $blowerCal ? ($blowerCal->operatorType->symbol . ' ' . number_format($blowerCal->threshold_value, 2)) : 'Belum Diatur';
+                    }
 
-                        return (object)[
-                            'device_name' => $device->device_name ?? 'Perangkat IoT',
-                            'iot_type' => $iotTypeName,
-                            'is_online' => $isOnline,
-                            'moisture_offset' => $moistureOffset,
-                            'agitator_offset' => $agitatorOffset,
-                            'blower_offset' => $blowerOffset,
-                            'sensor_types' => $this->getSensorTypesByIotType($iotTypeName)
-                        ];
-                    })->filter()->values();
-            }
+                    return (object)[
+                        'iot_partner_id' => $partner->id,
+                        'iot_type_id' => $iotTypeId,
+                        'is_spr' => $isSpr,
+                        'device_name' => $device->device_name ?? 'Perangkat IoT',
+                        'iot_type' => $iotTypeName,
+                        'is_online' => $isOnline,
+                        'moisture_offset' => $moistureOffset,
+                        'agitator_offset' => $agitatorOffset,
+                        'blower_offset' => $blowerOffset,
+                        'sensor_types' => $this->getSensorTypesByIotType($iotTypeName)
+                    ];
+                })->filter()->values();
         });
 
         return view('iot.client.dryers.create', compact('bedDryers', 'readyWarehouses', 'grainTypes'));
@@ -449,13 +452,36 @@ class DryerController extends Controller
 
             return (object)[
                 'id' => $inst->id,
+                'iot_partner_id' => $partner->id,
+                'iot_type_id' => $device->iot_type_id ?? null,
+                'is_spr' => $this->isSprIotType($device->iot_type_id ?? null, $iotTypeName),
                 'device_name' => $device->device_name ?? 'Unknown',
+                'iot_type' => $iotTypeName,
                 'iot_type_name' => $iotTypeName,
                 'calibration_offset' => $calibrationOffset,
                 'sensor_data_structure' => $sensorData,
                 'latest_values' => $latestValues
             ];
         })->filter();
+
+        $calibrationDevices = $pairedDevices->unique('iot_partner_id')->values();
+        if ($calibrationDevices->isEmpty() && $dryer->bedDryer) {
+            $calibrationDevices = $dryer->bedDryer->activeDevicePairings->map(function($inst) {
+                $partner = $inst->iotPartner;
+                if (!$partner || !$partner->iotDevice) {
+                    return null;
+                }
+                $device = $partner->iotDevice;
+                $iotTypeName = $device->iotType->name ?? '';
+                return (object)[
+                    'iot_partner_id' => $partner->id,
+                    'iot_type_id' => $device->iot_type_id ?? null,
+                    'is_spr' => $this->isSprIotType($device->iot_type_id ?? null, $iotTypeName),
+                    'device_name' => $device->device_name ?? 'Perangkat IoT',
+                    'iot_type' => $iotTypeName,
+                ];
+            })->filter()->values();
+        }
 
         // Get latest aggregated data from dryer_details
         $latestData = $dryer->dryerDetails()
@@ -487,10 +513,20 @@ class DryerController extends Controller
             'statistics',
             'deviceName',
             'pairedDevices',
+            'calibrationDevices',
             'grainTypesList',
             'progress',
             'estimatedRemaining'
         ));
+    }
+
+    /**
+     * Determine whether an IoT device type represents an SPR moisture sensor.
+     */
+    private function isSprIotType($iotTypeId, string $iotTypeName): bool
+    {
+        return in_array((int) $iotTypeId, [1, 4], true)
+            || in_array(strtolower($iotTypeName), ['spr', 'sensor all-in-one', 'spr & spha', 'tombak'], true);
     }
 
     /**
