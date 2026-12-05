@@ -22,12 +22,26 @@ class MqttService
     }
     
     /**
+     * Resolve broker hostname to IPv4 to avoid broken IPv6 routes on Windows.
+     */
+    protected function resolveBrokerHost(): string
+    {
+        if (filter_var($this->broker, FILTER_VALIDATE_IP)) {
+            return $this->broker;
+        }
+
+        $ipv4 = gethostbyname($this->broker);
+        return $ipv4 ?: $this->broker;
+    }
+
+    /**
      * Create new connection for publishing (short-lived)
      */
     protected function connectForPublish()
     {
         try {
-            $client = new MqttClient($this->broker, $this->port, $this->clientId . '_pub_' . uniqid());
+            $host = $this->resolveBrokerHost();
+            $client = new MqttClient($host, $this->port, $this->clientId . '_pub_' . uniqid(), MqttClient::MQTT_3_1_1);
             $connectionSettings = (new ConnectionSettings())
                 ->setConnectTimeout(60)
                 ->setUseTls(false)
@@ -42,26 +56,71 @@ class MqttService
     }
     
     /**
+     * Output a message to the CLI terminal when running in console mode.
+     */
+    protected function writeCli(string $message, bool $isError = false): void
+    {
+        if (PHP_SAPI !== 'cli') {
+            return;
+        }
+
+        $stream = $isError ? STDERR : STDOUT;
+        fwrite($stream, '[' . date('Y-m-d H:i:s') . '] ' . $message . PHP_EOL);
+    }
+
+    /**
      * Create connection for subscribing (long-lived)
      */
-    protected function connectForSubscribe()
+    protected function connectForSubscribe(bool $forceReconnect = false)
     {
         try {
+            if ($forceReconnect && $this->client) {
+                try {
+                    $this->client->disconnect();
+                } catch (\Throwable $e) {
+                    // Ignore disconnect error on broken socket
+                }
+                $this->client = null;
+            }
+
             if ($this->client && $this->client->isConnected()) {
                 return $this->client;
             }
             
-            $this->client = new MqttClient($this->broker, $this->port, $this->clientId . '_sub');
+            $host = $this->resolveBrokerHost();
+            $subClientId = $this->clientId . '_sub_' . substr(uniqid(), -6);
+            $this->client = new MqttClient($host, $this->port, $subClientId, MqttClient::MQTT_3_1_1);
             $connectionSettings = (new ConnectionSettings())
                 ->setConnectTimeout(60)
                 ->setUseTls(false)
                 ->setKeepAliveInterval(60); // Longer keep alive for subscriber
             $this->client->connect($connectionSettings, true);
             Log::info('MQTT Subscriber connection established');
+            $this->writeCli("MQTT connected to {$this->broker} ({$host}):{$this->port}");
             return $this->client;
         } catch (\Exception $e) {
-            Log::error('MQTT Subscriber connection failed: ' . $e->getMessage());
+            $this->client = null;
+            $prev = $e->getPrevious() ? ' | Cause: ' . $e->getPrevious()->getMessage() : '';
+            $errorMessage = "MQTT Subscriber connection failed ({$this->broker}:{$this->port}): " . $e->getMessage() . $prev;
+            Log::error($errorMessage);
+            $this->writeCli($errorMessage, true);
             return null;
+        }
+    }
+
+    /**
+     * Keep retrying MQTT subscriber connection until it succeeds.
+     */
+    protected function connectForSubscribeWithRetry(int $retryDelaySeconds = 5, bool $forceReconnect = false)
+    {
+        while (true) {
+            $client = $this->connectForSubscribe($forceReconnect);
+            if ($client) {
+                return $client;
+            }
+
+            $this->writeCli("Retrying MQTT connection to {$this->broker}:{$this->port} in {$retryDelaySeconds}s...", true);
+            sleep($retryDelaySeconds);
         }
     }
     
@@ -142,12 +201,7 @@ class MqttService
      */
     public function subscribe($topic, $callback)
     {
-        $client = $this->connectForSubscribe();
-        
-        if (!$client) {
-            Log::error('Cannot subscribe: MQTT connection failed');
-            return;
-        }
+        $client = $this->connectForSubscribeWithRetry();
         
         $startTime = time();
 
@@ -163,14 +217,14 @@ class MqttService
                 // Check connection status
                 if (!$client->isConnected()) {
                     Log::warning('MQTT connection lost, reconnecting...');
-                    $client = $this->connectForSubscribe();
-                    if ($client) {
-                        $client->subscribe($topic, $callback, 0);
-                    }
+                    $this->writeCli('MQTT connection lost, reconnecting...', true);
+                    $client = $this->connectForSubscribeWithRetry(5, true);
+                    $client->subscribe($topic, $callback, 0);
                 }
             }
         } catch (\Exception $e) {
             Log::error('MQTT Subscribe error: ' . $e->getMessage());
+            $this->writeCli('MQTT Subscribe error: ' . $e->getMessage(), true);
         }
     }
     
@@ -179,12 +233,7 @@ class MqttService
      */
     public function subscribeMultipleWithHandlers(array $topics, array $handlers)
     {
-        $client = $this->connectForSubscribe();
-        
-        if (!$client) {
-            Log::error('Cannot subscribe: MQTT connection failed');
-            return;
-        }
+        $client = $this->connectForSubscribeWithRetry();
         
         $startTime = time();
 
@@ -221,28 +270,25 @@ class MqttService
                     
                 } catch (\Exception $e) {
                     Log::warning('MQTT connection issue: ' . $e->getMessage());
+                    $this->writeCli('MQTT connection issue: ' . $e->getMessage(), true);
                     // Reconnect
                     sleep(2);
-                    $client = $this->connectForSubscribe();
-                    if ($client) {
-                        // Re-subscribe
-                        foreach ($topics as $topic => $handlerKey) {
-                            $handler = $handlers[$handlerKey] ?? null;
-                            if ($handler) {
-                                $client->subscribe($topic, function ($topic, $message) use ($handler) {
-                                    $handler($topic, $message);
-                                }, 0);
-                                Log::info("MQTT Re-subscribed to topic: {$topic}");
-                            }
+                    $client = $this->connectForSubscribeWithRetry(5, true);
+                    // Re-subscribe
+                    foreach ($topics as $topic => $handlerKey) {
+                        $handler = $handlers[$handlerKey] ?? null;
+                        if ($handler) {
+                            $client->subscribe($topic, function ($topic, $message) use ($handler) {
+                                $handler($topic, $message);
+                            }, 0);
+                            Log::info("MQTT Re-subscribed to topic: {$topic}");
                         }
-                        $lastPing = time();
-                    } else {
-                        sleep(5);
                     }
                 }
             }
         } catch (\Exception $e) {
             Log::error('MQTT Subscribe error: ' . $e->getMessage());
+            $this->writeCli('MQTT Subscribe error: ' . $e->getMessage(), true);
         }
     }
     
@@ -251,12 +297,7 @@ class MqttService
      */
     public function subscribeDynamicWithHandlers(callable $topicsGenerator, array $handlers, int $checkIntervalSeconds = 5)
     {
-        $client = $this->connectForSubscribe();
-        
-        if (!$client) {
-            Log::error('Cannot subscribe: MQTT connection failed');
-            return;
-        }
+        $client = $this->connectForSubscribeWithRetry();
         
         $subscribedTopics = [];
         $startTime = time();
@@ -316,18 +357,16 @@ class MqttService
                     
                 } catch (\Exception $e) {
                     Log::warning('MQTT connection issue: ' . $e->getMessage());
+                    $this->writeCli('MQTT connection issue: ' . $e->getMessage(), true);
                     sleep(2);
-                    $client = $this->connectForSubscribe();
-                    if ($client) {
-                        $subscribedTopics = [];
-                        $lastDbCheck = 0;
-                    } else {
-                        sleep(5);
-                    }
+                    $client = $this->connectForSubscribeWithRetry(5, true);
+                    $subscribedTopics = [];
+                    $lastDbCheck = 0;
                 }
             }
         } catch (\Exception $e) {
             Log::error('MQTT Dynamic Subscribe error: ' . $e->getMessage());
+            $this->writeCli('MQTT Dynamic Subscribe error: ' . $e->getMessage(), true);
         }
     }
     

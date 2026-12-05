@@ -21,8 +21,8 @@ BluetoothSerial SerialBT;
 const char* mqtt_broker = "broker.hivemq.com";
 const int mqtt_port = 1883;
 const char* iot_type = "spr";
-const char* device_id = "5";
-const char* device_name = "sri_tmb_test666_005";
+const char* device_id = "2";
+const char* device_name = "sri_tmb_test400_002";
 
 // ==================== KONFIGURASI SHT31 ====================
 #define SHT_ADDR1 0x44
@@ -43,7 +43,7 @@ const float Beta = 3950.0;
 const float OFFSET_SUHU_NTC = -2.0;
 
 // ==================== KONFIGURASI SOIL MOISTURE (PIN 39) ====================
-const int ANALOG_PIN_MOIS = 39;
+const int ANALOG_PIN_MOIS = 35;
 // Parameter kalibrasi berdasarkan SPR3sensorCSMonly
 #define DRY_VALUE 2760     // Nilai rata-rata ADC saat seharusnya 0%
 #define WET_VALUE -1190    // Nilai ekstrapolasi agar ADC 2350 bernilai 11.5%
