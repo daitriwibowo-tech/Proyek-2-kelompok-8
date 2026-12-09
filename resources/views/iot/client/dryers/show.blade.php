@@ -91,6 +91,20 @@
                         <span id="final_weight_value" class="font-bold text-purple-700">{{ $dryer->final_weight ?? '-' }}</span>
                         <span class="text-gray-500">kg</span>
                     </div>
+                    @if($dryer->initial_moisture_ar !== null)
+                    <div class="flex items-center gap-1.5 text-gray-600" id="initial_moisture_ar_info">
+                        <i class="fas fa-tint text-cyan-600"></i>
+                        <span class="text-gray-400 font-medium">KA Awal (AR):</span>
+                        <span class="font-bold text-cyan-700">{{ number_format((float) $dryer->initial_moisture_ar, 2) }}%</span>
+                    </div>
+                    @endif
+                    @if($dryer->final_moisture_ar !== null)
+                    <div class="flex items-center gap-1.5 text-gray-600" id="final_moisture_ar_info">
+                        <i class="fas fa-tint text-emerald-600"></i>
+                        <span class="text-gray-400 font-medium">KA Akhir (AR):</span>
+                        <span class="font-bold text-emerald-700">{{ number_format((float) $dryer->final_moisture_ar, 2) }}%</span>
+                    </div>
+                    @endif
                 </div>
 
                 <!-- Komposisi Berat Gabah (Dynamic) -->
@@ -122,63 +136,63 @@
     <!-- Parameter Utama (KPI Main Metrics Cards) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Rata-rata Kadar Air -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 relative overflow-hidden group hover:shadow-md transition-all">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E5E9E2] p-5 relative overflow-hidden group hover:shadow-md transition-all">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#1C6B98] to-[#155275]"></div>
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Kadar Air Rata-rata</span>
-                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
+                <span class="text-xs font-semibold text-[#60706B] uppercase tracking-wider">Kadar Air Rata-rata</span>
+                <div class="w-9 h-9 rounded-xl bg-[#EBF5FA] text-[#1C6B98] flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
                     <i class="fas fa-tint text-base"></i>
                 </div>
             </div>
-            <div class="text-3xl font-extrabold text-gray-800 tracking-tight mb-3" id="moisture_value">--%</div>
+            <div class="text-3xl font-extrabold text-[#1A2421] tracking-tight mb-3 tabular-nums" id="moisture_value">--%</div>
             <div class="space-y-1.5">
-                <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
-                    <div id="moisture_progress" class="bg-gradient-to-r from-blue-500 to-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                <div class="w-full bg-[#F4F6F1] rounded-full h-2.5 overflow-hidden">
+                    <div id="moisture_progress" class="bg-gradient-to-r from-[#1C6B98] to-[#46863C] h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
-                <div class="flex items-center justify-between text-xs text-gray-500 font-medium">
-                    <span>Target: <strong id="target_moisture" class="text-gray-800">{{ $dryer->target_moisture ?? 5 }}</strong>%</span>
-                    <span class="text-blue-600 font-semibold" id="moisture_status_label">Pengeringan Aktif</span>
+                <div class="flex items-center justify-between text-xs text-[#60706B] font-medium">
+                    <span>Target: <strong id="target_moisture" class="text-[#1A2421] tabular-nums">{{ $dryer->target_moisture ?? 5 }}</strong>%</span>
+                    <span class="text-[#1C6B98] font-semibold" id="moisture_status_label">Pengeringan Aktif</span>
                 </div>
             </div>
         </div>
 
         <!-- Rata-rata Suhu Inlet -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 relative overflow-hidden group hover:shadow-md transition-all">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-rose-600"></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E5E9E2] p-5 relative overflow-hidden group hover:shadow-md transition-all">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#F08519] to-[#D97310]"></div>
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Suhu Inlet (Pemanas)</span>
-                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
+                <span class="text-xs font-semibold text-[#60706B] uppercase tracking-wider">Suhu Inlet (Pemanas)</span>
+                <div class="w-9 h-9 rounded-xl bg-[#FEF2E6] text-[#F08519] flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
                     <i class="fas fa-fire text-base"></i>
                 </div>
             </div>
-            <div class="text-3xl font-extrabold text-gray-800 tracking-tight mb-2" id="inlet_temp_value">--°C</div>
-            <p class="text-xs text-gray-400 font-medium">Rata-rata suhu ruang inlet pengering</p>
+            <div class="text-3xl font-extrabold text-[#1A2421] tracking-tight mb-2 tabular-nums" id="inlet_temp_value">--°C</div>
+            <p class="text-xs text-[#60706B] font-medium">Rata-rata suhu ruang inlet pengering</p>
         </div>
 
         <!-- Rata-rata Suhu Gabah -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 relative overflow-hidden group hover:shadow-md transition-all">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-orange-600"></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E5E9E2] p-5 relative overflow-hidden group hover:shadow-md transition-all">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#F6C430] to-[#F08519]"></div>
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Suhu Gabah</span>
-                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
+                <span class="text-xs font-semibold text-[#60706B] uppercase tracking-wider">Suhu Gabah</span>
+                <div class="w-9 h-9 rounded-xl bg-[#FEF9E6] text-[#B08408] flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
                     <i class="fas fa-thermometer-half text-base"></i>
                 </div>
             </div>
-            <div class="text-3xl font-extrabold text-gray-800 tracking-tight mb-2" id="grain_temp_value">--°C</div>
-            <p class="text-xs text-gray-400 font-medium">Suhu internal dalam tumpukan gabah</p>
+            <div class="text-3xl font-extrabold text-[#1A2421] tracking-tight mb-2 tabular-nums" id="grain_temp_value">--°C</div>
+            <p class="text-xs text-[#60706B] font-medium">Suhu internal dalam tumpukan gabah</p>
         </div>
 
         <!-- Rata-rata Kelembapan Ruang -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 relative overflow-hidden group hover:shadow-md transition-all">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-teal-500 to-emerald-600"></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E5E9E2] p-5 relative overflow-hidden group hover:shadow-md transition-all">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#46863C] to-[#214019]"></div>
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Kelembapan Ruang</span>
-                <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
+                <span class="text-xs font-semibold text-[#60706B] uppercase tracking-wider">Kelembapan Ruang</span>
+                <div class="w-9 h-9 rounded-xl bg-[#EDF6EC] text-[#46863C] flex items-center justify-center shadow-2xs group-hover:scale-110 transition-transform">
                     <i class="fas fa-wind text-base"></i>
                 </div>
             </div>
-            <div class="text-3xl font-extrabold text-gray-800 tracking-tight mb-2" id="room_humidity_value">--%</div>
-            <p class="text-xs text-gray-400 font-medium">Kelembapan nisbi lingkungan sekitar</p>
+            <div class="text-3xl font-extrabold text-[#1A2421] tracking-tight mb-2 tabular-nums" id="room_humidity_value">--%</div>
+            <p class="text-xs text-[#60706B] font-medium">Kelembapan nisbi lingkungan sekitar</p>
         </div>
     </div>
 
@@ -245,40 +259,40 @@
     <!-- Statistik Agitator & Blower -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Agitator Stats Card -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4 hover:shadow-md transition-all">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E5E9E2] p-5 space-y-4 hover:shadow-md transition-all">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-lg bg-[#FEF2E6] text-[#F08519] flex items-center justify-center">
                         <i class="fas fa-sync-alt text-sm"></i>
                     </div>
-                    <span class="font-bold text-gray-800 text-sm">Statistik Pengaduk / Agitator (1 Jam Terakhir)</span>
+                    <span class="font-bold text-[#1A2421] text-sm">Statistik Pengaduk / Agitator (1 Jam Terakhir)</span>
                 </div>
             </div>
-            <p class="text-xs text-gray-400 text-center" id="agitator_time_window">Memuat rentang waktu...</p>
+            <p class="text-xs text-[#60706B] text-center" id="agitator_time_window">Memuat rentang waktu...</p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center pt-2">
                 <div class="flex justify-center">
                     <div class="relative inline-flex items-center justify-center">
                         <svg class="w-32 h-32 transform -rotate-90">
-                            <circle class="text-gray-100" stroke-width="10" stroke="currentColor" fill="transparent" r="54" cx="64" cy="64"/>
-                            <circle id="agitator_circle" class="text-purple-600 transition-all duration-700" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="54" cx="64" cy="64"
+                            <circle class="text-[#F4F6F1]" stroke-width="10" stroke="currentColor" fill="transparent" r="54" cx="64" cy="64"/>
+                            <circle id="agitator_circle" class="text-[#F08519] transition-all duration-700" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="54" cx="64" cy="64"
                                     stroke-dasharray="339.29" stroke-dashoffset="339.29"/>
                         </svg>
                         <div class="absolute text-center">
-                            <span class="text-2xl font-extrabold text-purple-600 block" id="agitator_percentage">0%</span>
-                            <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">Waktu Berjalan</span>
+                            <span class="text-2xl font-extrabold text-[#F08519] block tabular-nums" id="agitator_percentage">0%</span>
+                            <span class="text-[10px] font-semibold text-[#60706B] uppercase tracking-wider block">Waktu Berjalan</span>
                         </div>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-emerald-50/80 border border-emerald-100 rounded-xl p-3 text-center">
-                        <p class="text-xs font-semibold text-emerald-700 mb-1"><i class="fas fa-play-circle mr-1"></i> Durasi AKTIF</p>
-                        <p class="font-black text-emerald-700 text-2xl" id="agitator_on_count">0</p>
-                        <p class="text-[10px] text-emerald-600 mt-0.5">data / menit</p>
+                    <div class="bg-[#EDF6EC] border border-[#46863C]/20 rounded-xl p-3 text-center">
+                        <p class="text-xs font-semibold text-[#214019] mb-1"><i class="fas fa-play-circle mr-1 text-[#46863C]"></i> Durasi AKTIF</p>
+                        <p class="font-black text-[#46863C] text-2xl tabular-nums" id="agitator_on_count">0</p>
+                        <p class="text-[10px] text-[#46863C] mt-0.5">data / menit</p>
                     </div>
                     <div class="bg-rose-50/80 border border-rose-100 rounded-xl p-3 text-center">
                         <p class="text-xs font-semibold text-rose-700 mb-1"><i class="fas fa-pause-circle mr-1"></i> Durasi MATI</p>
-                        <p class="font-black text-rose-700 text-2xl" id="agitator_off_count">0</p>
+                        <p class="font-black text-rose-700 text-2xl tabular-nums" id="agitator_off_count">0</p>
                         <p class="text-[10px] text-rose-600 mt-0.5">data / menit</p>
                     </div>
                 </div>
@@ -286,40 +300,40 @@
         </div>
 
         <!-- Blower Stats Card -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4 hover:shadow-md transition-all">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E5E9E2] p-5 space-y-4 hover:shadow-md transition-all">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-lg bg-[#EBF5FA] text-[#1C6B98] flex items-center justify-center">
                         <i class="fas fa-fan text-sm"></i>
                     </div>
-                    <span class="font-bold text-gray-800 text-sm">Statistik Kipas / Blower (1 Jam Terakhir)</span>
+                    <span class="font-bold text-[#1A2421] text-sm">Statistik Kipas / Blower (1 Jam Terakhir)</span>
                 </div>
             </div>
-            <p class="text-xs text-gray-400 text-center" id="blower_time_window">Memuat rentang waktu...</p>
+            <p class="text-xs text-[#60706B] text-center" id="blower_time_window">Memuat rentang waktu...</p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center pt-2">
                 <div class="flex justify-center">
                     <div class="relative inline-flex items-center justify-center">
                         <svg class="w-32 h-32 transform -rotate-90">
-                            <circle class="text-gray-100" stroke-width="10" stroke="currentColor" fill="transparent" r="54" cx="64" cy="64"/>
-                            <circle id="blower_circle" class="text-blue-600 transition-all duration-700" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="54" cx="64" cy="64"
+                            <circle class="text-[#F4F6F1]" stroke-width="10" stroke="currentColor" fill="transparent" r="54" cx="64" cy="64"/>
+                            <circle id="blower_circle" class="text-[#1C6B98] transition-all duration-700" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="54" cx="64" cy="64"
                                     stroke-dasharray="339.29" stroke-dashoffset="339.29"/>
                         </svg>
                         <div class="absolute text-center">
-                            <span class="text-2xl font-extrabold text-blue-600 block" id="blower_percentage">0%</span>
-                            <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">Waktu Berjalan</span>
+                            <span class="text-2xl font-extrabold text-[#1C6B98] block tabular-nums" id="blower_percentage">0%</span>
+                            <span class="text-[10px] font-semibold text-[#60706B] uppercase tracking-wider block">Waktu Berjalan</span>
                         </div>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-emerald-50/80 border border-emerald-100 rounded-xl p-3 text-center">
-                        <p class="text-xs font-semibold text-emerald-700 mb-1"><i class="fas fa-play-circle mr-1"></i> Durasi AKTIF</p>
-                        <p class="font-black text-emerald-700 text-2xl" id="blower_on_count">0</p>
-                        <p class="text-[10px] text-emerald-600 mt-0.5">data / menit</p>
+                    <div class="bg-[#EDF6EC] border border-[#46863C]/20 rounded-xl p-3 text-center">
+                        <p class="text-xs font-semibold text-[#214019] mb-1"><i class="fas fa-play-circle mr-1 text-[#46863C]"></i> Durasi AKTIF</p>
+                        <p class="font-black text-[#46863C] text-2xl tabular-nums" id="blower_on_count">0</p>
+                        <p class="text-[10px] text-[#46863C] mt-0.5">data / menit</p>
                     </div>
                     <div class="bg-rose-50/80 border border-rose-100 rounded-xl p-3 text-center">
                         <p class="text-xs font-semibold text-rose-700 mb-1"><i class="fas fa-pause-circle mr-1"></i> Durasi MATI</p>
-                        <p class="font-black text-rose-700 text-2xl" id="blower_off_count">0</p>
+                        <p class="font-black text-rose-700 text-2xl tabular-nums" id="blower_off_count">0</p>
                         <p class="text-[10px] text-rose-600 mt-0.5">data / menit</p>
                     </div>
                 </div>
@@ -331,16 +345,16 @@
     @if($dryer->use_token)
     <div class="space-y-6" id="chart_section">
         <!-- Grafik SPR (Sensor All-in-One) -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 lg:p-6 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E5E9E2] p-5 lg:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 pb-4">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-lg bg-[#EBF5FA] text-[#1C6B98] flex items-center justify-center">
                         <i class="fas fa-chart-line text-base"></i>
                     </div>
-                    <h3 class="font-bold text-gray-800 text-base">Grafik Pemantauan - SPR (Sensor All-in-One)</h3>
+                    <h3 class="font-bold text-[#1A2421] text-base">Grafik Pemantauan - SPR (Sensor All-in-One)</h3>
                 </div>
-                <div class="flex flex-wrap gap-1.5 bg-gray-50 p-1 rounded-xl border border-gray-200/60">
-                    <button onclick="toggleSprChartView('moisture')" id="btn_spr_moisture" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white transition-all shadow-2xs">
+                <div class="flex flex-wrap gap-1.5 bg-[#F4F6F1] p-1 rounded-xl border border-[#E5E9E2]">
+                    <button onclick="toggleSprChartView('moisture')" id="btn_spr_moisture" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1C6B98] text-white transition-all shadow-2xs">
                         <i class="fas fa-tint mr-1"></i> Kadar Air
                     </button>
                     <button onclick="toggleSprChartView('grain_temp')" id="btn_spr_grain_temp" class="px-3 py-1.5 text-xs font-medium rounded-lg text-gray-600 hover:text-gray-900 hover:bg-white transition-all">
@@ -360,16 +374,16 @@
         </div>
 
         <!-- Grafik SPHA (Pemanas / Inlet) -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 lg:p-6 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-[#E5E9E2] p-5 lg:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 pb-4">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-lg bg-[#FEF2E6] text-[#F08519] flex items-center justify-center">
                         <i class="fas fa-fire text-base"></i>
                     </div>
-                    <h3 class="font-bold text-gray-800 text-base">Grafik Pemantauan - SPHA (Pemanas / Inlet)</h3>
+                    <h3 class="font-bold text-[#1A2421] text-base">Grafik Pemantauan - SPHA (Pemanas / Inlet)</h3>
                 </div>
-                <div class="flex flex-wrap gap-1.5 bg-gray-50 p-1 rounded-xl border border-gray-200/60">
-                    <button onclick="toggleSphaChartView('inlet_temp')" id="btn_spha_inlet_temp" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white transition-all shadow-2xs">
+                <div class="flex flex-wrap gap-1.5 bg-[#F4F6F1] p-1 rounded-xl border border-[#E5E9E2]">
+                    <button onclick="toggleSphaChartView('inlet_temp')" id="btn_spha_inlet_temp" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#F08519] text-white transition-all shadow-2xs">
                         <i class="fas fa-fire mr-1"></i> Suhu Inlet
                     </button>
                     <button onclick="toggleSphaChartView('air_flow')" id="btn_spha_air_flow" class="px-3 py-1.5 text-xs font-medium rounded-lg text-gray-600 hover:text-gray-900 hover:bg-white transition-all">
@@ -466,6 +480,21 @@
         </div>
     </div>
     @endif
+
+    <!-- Panduan Pemantauan Real-Time -->
+    <div class="bg-[#EBF5FA]/70 border border-[#1C6B98]/20 rounded-3xl p-5 sm:p-6">
+        <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#1C6B98] text-[#F6C430] flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fas fa-circle-info"></i>
+            </div>
+            <div class="space-y-1">
+                <h4 class="text-sm font-extrabold text-[#1A2421]">Panduan Pemantauan Real-Time</h4>
+                <p class="text-xs text-[#60706B] leading-relaxed">
+                    Data kadar air, suhu gabah, suhu ruang, dan kelembapan dibaca secara otomatis dari sensor <strong>SPR</strong>, sedangkan suhu inlet, aliran udara, serta status aktif/mati <strong>Agitator</strong> dan <strong>Blower</strong> dipantau dari sensor <strong>SPHA</strong>. Klik salah satu kartu perangkat untuk membuka riwayat detail per 5 detik.
+                </p>
+            </div>
+        </div>
+    </div>
 
 </div>
 

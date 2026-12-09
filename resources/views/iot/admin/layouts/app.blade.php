@@ -17,25 +17,33 @@
         <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     @endif
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Alpine.js untuk interaksi click dropdown -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @vite(['resources/js/app.js'])
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
-                        primary: '#355872',
-                        secondary: '#9CD5FF',
-                        background: '#F7F8F0',
-                        accent: '#FFB347',
-                        dark: '#2C3E50',
+                        primary: '#1C6B98',
+                        secondary: '#F6C430',
+                        paddy: '#46863C',
+                        forest: '#214019',
+                        gold: '#F6C430',
+                        amberBrand: '#F08519',
+                        background: '#F8F9F4',
+                        accent: '#F08519',
+                        dark: '#13384F',
                     },
                     fontFamily: {
-                        'sans': ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        'sans': ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
                     },
                     animation: {
                         'fade-in': 'fadeIn 0.3s ease-in-out',
@@ -80,77 +88,98 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Dark Mode CSS Rules */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Subtle PCB Circuit-Node Pattern inspired by SRI PINTAR Logo */
+        .pcb-pattern {
+            position: relative;
+        }
+        .pcb-pattern::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle at 18px 18px, rgba(246, 196, 48, 0.22) 2px, transparent 2.5px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 36px 36px, 36px 36px, 36px 36px;
+            border-radius: inherit;
+            z-index: 0;
+        }
+
+        /* Dark Mode CSS Rules (SRI PINTAR Deep Marine Palette) */
         html.dark body {
-            background-color: #0f172a !important;
-            color: #f8fafc !important;
+            background-color: #0D1821 !important;
+            color: #F3F7F5 !important;
         }
 
         html.dark .bg-white {
-            background-color: #1e293b !important;
-            color: #f8fafc !important;
-            border-color: rgba(255, 255, 255, 0.08) !important;
+            background-color: #152533 !important;
+            color: #F3F7F5 !important;
+            border-color: #243B4D !important;
         }
 
         html.dark header {
-            background-color: rgba(15, 23, 42, 0.9) !important;
-            border-color: rgba(255, 255, 255, 0.08) !important;
+            background-color: rgba(13, 24, 33, 0.92) !important;
+            border-color: #243B4D !important;
         }
 
         html.dark .text-gray-900,
         html.dark .text-gray-800,
         html.dark .text-gray-700 {
-            color: #f1f5f9;
+            color: #F3F7F5;
         }
 
         html.dark .text-gray-600,
         html.dark .text-gray-500,
         html.dark .text-gray-400 {
-            color: #94a3b8;
+            color: #9BB0C1;
         }
 
         html.dark .bg-gray-50,
         html.dark .bg-slate-50,
         html.dark .bg-gray-100 {
-            background-color: #334155;
-            color: #f8fafc;
+            background-color: #1B3042;
+            color: #F3F7F5;
         }
 
         html.dark .border-gray-100,
         html.dark .border-gray-200 {
-            border-color: rgba(255, 255, 255, 0.08);
+            border-color: #243B4D;
         }
 
         html.dark input,
         html.dark select,
         html.dark textarea {
-            background-color: #1e293b !important;
-            color: #f8fafc !important;
-            border-color: #475569 !important;
+            background-color: #0D1821 !important;
+            color: #F3F7F5 !important;
+            border-color: #243B4D !important;
         }
 
         html.dark .divide-gray-100 > * + * {
-            border-color: rgba(255, 255, 255, 0.08);
+            border-color: #243B4D;
         }
         
         /* Custom scrollbar */
         ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
         }
         
         ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
+            background: transparent;
         }
         
         ::-webkit-scrollbar-thumb {
-            background: #355872;
-            border-radius: 10px;
+            background: #1C6B98;
+            border-radius: 999px;
         }
         
         ::-webkit-scrollbar-thumb:hover {
-            background: #2c4a62;
+            background: #155275;
         }
         
         /* Smooth transitions */
@@ -223,21 +252,21 @@
 
     <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
-        <aside id="sidebar" class="sidebar-transition fixed inset-y-0 left-0 z-40 w-72 bg-gradient-to-b from-primary to-dark text-white transform -translate-x-full lg:relative lg:translate-x-0 shadow-2xl">
+        <aside id="sidebar" class="sidebar-transition fixed inset-y-0 left-0 z-40 w-72 bg-gradient-to-b from-[#13384F] via-[#122D40] to-[#132615] text-white transform -translate-x-full lg:relative lg:translate-x-0 shadow-2xl border-r border-white/10">
             <div class="flex flex-col h-full">
                 <!-- Logo Area -->
                 <div class="flex items-center justify-between px-6 py-5 border-b border-white/10">
                     <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 bg-white/15 border border-white/20 rounded-xl flex items-center justify-center p-1.5 backdrop-blur-sm shadow-md overflow-hidden flex-shrink-0">
+                        <div class="w-11 h-11 bg-white/95 border border-white/40 rounded-xl flex items-center justify-center p-1.5 shadow-md overflow-hidden flex-shrink-0">
                             @if($hasLogoImage)
-                                <img src="{{ asset($logoPath) }}" alt="Logo Sri Pintar" class="w-full h-full object-contain">
+                                <img src="{{ asset($logoPath) }}" alt="Logo SRI PINTAR" class="w-full h-full object-contain">
                             @else
-                                <i class="fas fa-user-cog text-2xl text-secondary"></i>
+                                <i class="fas fa-user-cog text-xl text-[#1C6B98]"></i>
                             @endif
                         </div>
                         <div>
-                            <span class="font-bold text-xl tracking-tight">Admin Panel</span>
-                            <p class="text-xs text-white/60 mt-0.5">Management System</p>
+                            <span class="font-extrabold text-lg tracking-tight block leading-none">SRI <span class="text-[#F6C430]">PINTAR</span></span>
+                            <p class="text-[11px] text-white/65 mt-1 font-medium">Admin Management Panel</p>
                         </div>
                     </div>
                     <button id="sidebar-close" class="lg:hidden text-white/70 hover:text-white transition-colors">

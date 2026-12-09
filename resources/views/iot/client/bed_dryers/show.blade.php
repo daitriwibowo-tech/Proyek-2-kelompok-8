@@ -153,52 +153,52 @@
                     <span class="material-symbols-outlined text-primary text-lg">view_in_ar</span> Visualisasi Dimensi 3D Proporsional
                 </h3>
 
-                <div class="w-full max-w-md h-64 sm:h-72 mx-auto flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl border border-slate-200/60 overflow-hidden relative shadow-inner">
-                    <!-- Dynamic SVG Isometric Box -->
+                <div class="w-full max-w-md h-64 sm:h-72 mx-auto flex items-center justify-center bg-gradient-to-br from-[#F8F9F4] to-[#EBF5FA]/50 rounded-2xl border border-[#E5E9E2] overflow-hidden relative shadow-inner">
+                    <!-- Dynamic SVG Isometric Box (SRI PINTAR Brand Colors) -->
                     <svg viewBox="0 0 400 300" class="w-full h-full object-contain">
                         <defs>
                             <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
-                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.5" />
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#E5E9E2" stroke-width="0.6" />
                             </pattern>
                             
                             <linearGradient id="topGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.6" />
-                                <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.6" />
+                                <stop offset="0%" stop-color="#F6C430" stop-opacity="0.92" />
+                                <stop offset="100%" stop-color="#F08519" stop-opacity="0.72" />
                             </linearGradient>
                             <linearGradient id="leftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.7" />
-                                <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.7" />
+                                <stop offset="0%" stop-color="#46863C" stop-opacity="0.90" />
+                                <stop offset="100%" stop-color="#214019" stop-opacity="0.95" />
                             </linearGradient>
                             <linearGradient id="rightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.8" />
-                                <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.8" />
+                                <stop offset="0%" stop-color="#1C6B98" stop-opacity="0.92" />
+                                <stop offset="100%" stop-color="#13384F" stop-opacity="0.96" />
                             </linearGradient>
 
                             <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569" />
+                                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#13384F" />
                             </marker>
                         </defs>
 
                         <rect width="100%" height="100%" fill="url(#gridPattern)" />
 
-                        <polygon points="{{$p0['x']}},{{$p0['y']}} {{$p1['x']}},{{$p1['y']}} {{$p2['x']}},{{$p2['y']}} {{$p3['x']}},{{$p3['y']}}" fill="#cbd5e1" opacity="0.5" />
+                        <polygon points="{{$p0['x']}},{{$p0['y']}} {{$p1['x']}},{{$p1['y']}} {{$p2['x']}},{{$p2['y']}} {{$p3['x']}},{{$p3['y']}}" fill="#13384F" opacity="0.14" />
 
                         <polygon points="{{$leftFace}}" fill="url(#leftGrad)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
                         <polygon points="{{$rightFace}}" fill="url(#rightGrad)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
                         <polygon points="{{$topFace}}" fill="url(#topGrad)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
 
-                        <line x1="{{$dimL_start['x']}}" y1="{{$dimL_start['y']}}" x2="{{$dimL_end['x']}}" y2="{{$dimL_end['y']}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-                        <text x="{{($dimL_start['x'] + $dimL_end['x'])/2}}" y="{{($dimL_start['y'] + $dimL_end['y'])/2 + 15}}" font-size="10" font-weight="bold" fill="#475569" text-anchor="middle">
+                        <line x1="{{$dimL_start['x']}}" y1="{{$dimL_start['y']}}" x2="{{$dimL_end['x']}}" y2="{{$dimL_end['y']}}" stroke="#1C6B98" stroke-width="1.2" stroke-dasharray="3,3" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+                        <text x="{{($dimL_start['x'] + $dimL_end['x'])/2}}" y="{{($dimL_start['y'] + $dimL_end['y'])/2 + 15}}" font-size="10.5" font-weight="bold" fill="#1C6B98" text-anchor="middle">
                             P: {{$L}}m
                         </text>
 
-                        <line x1="{{$dimW_start['x']}}" y1="{{$dimW_start['y']}}" x2="{{$dimW_end['x']}}" y2="{{$dimW_end['y']}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-                        <text x="{{($dimW_start['x'] + $dimW_end['x'])/2 - 12}}" y="{{($dimW_start['y'] + $dimW_end['y'])/2 + 15}}" font-size="10" font-weight="bold" fill="#475569" text-anchor="middle">
+                        <line x1="{{$dimW_start['x']}}" y1="{{$dimW_start['y']}}" x2="{{$dimW_end['x']}}" y2="{{$dimW_end['y']}}" stroke="#46863C" stroke-width="1.2" stroke-dasharray="3,3" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+                        <text x="{{($dimW_start['x'] + $dimW_end['x'])/2 - 12}}" y="{{($dimW_start['y'] + $dimW_end['y'])/2 + 15}}" font-size="10.5" font-weight="bold" fill="#46863C" text-anchor="middle">
                             L: {{$W}}m
                         </text>
 
-                        <line x1="{{$dimH_start['x']}}" y1="{{$dimH_start['y']}}" x2="{{$dimH_end['x']}}" y2="{{$dimH_end['y']}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-                        <text x="{{$dimH_start['x'] + 15}}" y="{{($dimH_start['y'] + $dimH_end['y'])/2}}" font-size="10" font-weight="bold" fill="#475569" text-anchor="start" dominant-baseline="middle">
+                        <line x1="{{$dimH_start['x']}}" y1="{{$dimH_start['y']}}" x2="{{$dimH_end['x']}}" y2="{{$dimH_end['y']}}" stroke="#F08519" stroke-width="1.2" stroke-dasharray="3,3" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+                        <text x="{{$dimH_start['x'] + 15}}" y="{{($dimH_start['y'] + $dimH_end['y'])/2}}" font-size="10.5" font-weight="bold" fill="#F08519" text-anchor="start" dominant-baseline="middle">
                             T: {{$H}}m
                         </text>
                     </svg>

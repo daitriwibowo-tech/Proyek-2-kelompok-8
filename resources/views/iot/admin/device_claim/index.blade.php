@@ -88,9 +88,9 @@
     
     {{-- Available Devices Table (Auto-refresh) --}}
     <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100/80 dark:border-slate-700/60 overflow-hidden">
-        <div class="px-6 py-5 border-b border-gray-100 dark:border-slate-700/60 bg-gradient-to-r from-emerald-50 via-teal-50/30 to-white dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-800 flex items-center justify-between">
+        <div class="px-6 py-5 border-b border-gray-100 dark:border-[#243B4D] bg-gradient-to-r from-[#EDF6EC] via-[#F8F9F4] to-white dark:from-[#46863C]/20 dark:via-[#152533] dark:to-[#152533] flex items-center justify-between">
             <div class="flex items-center space-x-3.5">
-                <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#46863C] to-[#214019] rounded-2xl flex items-center justify-center text-[#F6C430] shadow-md shadow-[#46863C]/20">
                     <i class="fas fa-wifi text-xl"></i>
                 </div>
                 <div>
@@ -549,8 +549,8 @@
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-center">
                         <a href="{{ route('iot.admin.device-claim.create') }}?device_id=${device.id}" 
-                           class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-primary to-dark dark:from-indigo-600 dark:to-indigo-800 text-white rounded-xl hover:shadow-lg transition-all duration-200 text-xs font-semibold">
-                            <i class="fas fa-handshake mr-1.5"></i> Klaim Perangkat
+                           class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-[#1C6B98] to-[#13384F] text-white rounded-xl hover:shadow-lg transition-all duration-200 text-xs font-semibold">
+                            <i class="fas fa-handshake mr-1.5 text-[#F6C430]"></i> Klaim Perangkat
                         </a>
                     </td>
                 </tr>

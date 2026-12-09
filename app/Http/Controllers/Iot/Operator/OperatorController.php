@@ -66,8 +66,10 @@ class OperatorController extends Controller
             ->whereMonth('created_at', Carbon::now()->month)
             ->count();
 
-        // Devices online count
-        $onlineDevices = IotPartner::where('status', 'online')->count();
+        // Devices online count (within last 10 seconds)
+        $onlineDevices = IotPartner::whereNotNull('last_seen_at')
+            ->where('last_seen_at', '>=', Carbon::now()->subSeconds(10))
+            ->count();
 
         return view('iot.operator.dashboard', compact(
             'activeList',

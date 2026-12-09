@@ -26,7 +26,9 @@ class SuperAdminController extends Controller
 
         // IoT Device stats
         $totalIoTDevices = IotDevice::count();
-        $activeDevices = IotPartner::where('status', 'online')->count();
+        $activeDevices = IotPartner::whereNotNull('last_seen_at')
+            ->where('last_seen_at', '>=', now()->subSeconds(10))
+            ->count();
         $brokenDevices = IotDevice::where('status', 'broken')->count();
         $availableDevices = IotDevice::where('status', 'normal')->count();
         

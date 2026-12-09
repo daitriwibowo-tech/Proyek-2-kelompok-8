@@ -39,10 +39,10 @@
     @endif
 
     <!-- Profile Header Hero Banner -->
-    <div class="relative overflow-hidden bg-gradient-to-r from-primary via-dark to-slate-900 rounded-3xl shadow-xl p-6 sm:p-8 text-white border border-white/10">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#1C6B98] via-[#154A69] to-[#214019] pcb-pattern rounded-3xl shadow-xl p-6 sm:p-8 text-white border border-white/10">
         <!-- Background decorative elements -->
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-secondary/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute right-1/3 top-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-[#F6C430]/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-1/3 top-0 w-32 h-32 bg-[#46863C]/25 rounded-full blur-2xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
             <div class="relative group">

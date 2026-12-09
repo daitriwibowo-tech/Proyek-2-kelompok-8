@@ -46,7 +46,7 @@
         <span class="text-sm font-medium text-gray-700 dark:text-slate-200">{{ $device->iotType->name }}</span>
     </td>
     <td class="px-6 py-4 whitespace-nowrap">
-        @if($device->isOnline() || $device->status === 'online')
+        @if($device->isOnline())
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
                 <i class="fas fa-circle text-[6px] mr-1 text-teal-400 animate-pulse"></i> Online
             </span>

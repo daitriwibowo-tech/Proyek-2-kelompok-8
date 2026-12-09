@@ -6,30 +6,30 @@
 @section('content')
 <div class="max-w-5xl mx-auto space-y-6">
     <!-- Header Banner -->
-    <div class="bg-white rounded-2xl p-6 border border-gray-100/80 shadow-sm relative overflow-hidden">
-        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-primary/5 rounded-full blur-2xl"></div>
+    <div class="bg-gradient-to-r from-[#1C6B98] via-[#154A69] to-[#214019] pcb-pattern rounded-3xl p-6 sm:p-7 text-white shadow-xl relative overflow-hidden border border-white/10">
+        <div class="absolute -right-6 -bottom-6 w-40 h-40 bg-[#F6C430]/15 rounded-full blur-2xl"></div>
         <div class="flex items-center gap-4 relative z-10">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-dark text-white flex items-center justify-center text-2xl shadow-md">
+            <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 text-[#F6C430] flex items-center justify-center text-2xl shadow-md">
                 <i class="fas fa-cog"></i>
             </div>
             <div>
-                <h2 class="text-xl font-bold text-gray-900">Pengaturan Antarmuka</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Kelola preferensi tema dan tampilan aplikasi Admin Anda</p>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white">Pengaturan Antarmuka</h2>
+                <p class="text-xs sm:text-sm text-white/80 mt-0.5">Kelola preferensi tema dan tampilan aplikasi Admin SRI PINTAR</p>
             </div>
         </div>
     </div>
 
     <!-- Theme Setting Card -->
-    <div class="bg-white rounded-2xl border border-gray-100/80 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-3xl border border-[#E5E9E2] shadow-sm overflow-hidden">
         <div class="p-6 border-b border-gray-100/80">
             <div class="flex items-center justify-between">
                 <div>
                     <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                        <i class="fas fa-palette text-primary"></i> Tema & Tampilan
+                        <i class="fas fa-palette text-[#1C6B98]"></i> Tema &amp; Tampilan
                     </h3>
                     <p class="text-xs text-gray-500 mt-1">Pilih mode tampilan yang paling nyaman untuk Anda</p>
                 </div>
-                <span class="px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full">
+                <span class="px-3 py-1 bg-[#EBF5FA] text-[#1C6B98] text-xs font-bold rounded-full border border-[#1C6B98]/20">
                     Aktif
                 </span>
             </div>
@@ -40,10 +40,10 @@
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="theme-options">
                 <!-- Light Mode Card -->
-                <label class="relative flex flex-col p-5 bg-slate-50/70 border-2 rounded-2xl cursor-pointer hover:bg-white transition-all duration-200 group theme-card text-slate-800" data-theme="light">
+                <label class="relative flex flex-col p-5 bg-[#F8F9F4] border-2 rounded-2xl cursor-pointer hover:bg-white transition-all duration-200 group theme-card text-slate-800" data-theme="light">
                     <input type="radio" name="theme" value="light" class="sr-only" id="theme-light">
                     <div class="flex items-center justify-between mb-4">
-                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                        <div class="w-10 h-10 rounded-xl bg-[#FEF9E6] text-[#F08519] flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                             <i class="fas fa-sun"></i>
                         </div>
                         <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center check-ring transition-colors">
@@ -52,52 +52,52 @@
                     </div>
                     <div>
                         <h4 class="font-bold text-slate-900 text-base">Mode Terang</h4>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Tampilan terang bersih dan jelas, cocok untuk penggunaan di siang hari.</p>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Kanvas hangat #F8F9F4 yang bersih dan jelas untuk penggunaan di siang hari.</p>
                     </div>
 
                     <!-- Mini Preview Box -->
-                    <div class="mt-4 p-3 rounded-xl bg-white border border-slate-200 shadow-sm space-y-2">
+                    <div class="mt-4 p-3 rounded-xl bg-white border border-[#E5E9E2] shadow-sm space-y-2">
                         <div class="flex items-center justify-between">
-                            <div class="h-2 w-16 bg-slate-300 rounded"></div>
-                            <div class="h-2 w-8 bg-primary rounded"></div>
+                            <div class="h-2 w-16 bg-[#1C6B98] rounded"></div>
+                            <div class="h-2 w-8 bg-[#F6C430] rounded"></div>
                         </div>
-                        <div class="h-2 w-full bg-slate-100 rounded"></div>
-                        <div class="h-2 w-3/4 bg-slate-100 rounded"></div>
+                        <div class="h-2 w-full bg-[#F4F6F1] rounded"></div>
+                        <div class="h-2 w-3/4 bg-[#EBF5FA] rounded"></div>
                     </div>
                 </label>
 
                 <!-- Dark Mode Card -->
-                <label class="relative flex flex-col p-5 bg-slate-900 border-2 border-slate-800 rounded-2xl cursor-pointer hover:border-indigo-500 transition-all duration-200 group theme-card text-white" data-theme="dark">
+                <label class="relative flex flex-col p-5 bg-[#0D1821] border-2 border-[#243B4D] rounded-2xl cursor-pointer hover:border-[#1C6B98] transition-all duration-200 group theme-card text-white" data-theme="dark">
                     <input type="radio" name="theme" value="dark" class="sr-only" id="theme-dark">
                     <div class="flex items-center justify-between mb-4">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                        <div class="w-10 h-10 rounded-xl bg-[#1C6B98]/25 text-[#F6C430] flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                             <i class="fas fa-moon"></i>
                         </div>
-                        <div class="w-6 h-6 rounded-full border-2 border-slate-600 flex items-center justify-center check-ring transition-colors">
+                        <div class="w-6 h-6 rounded-full border-2 border-[#243B4D] flex items-center justify-center check-ring transition-colors">
                             <i class="fas fa-check text-xs text-white opacity-0 check-icon transition-opacity"></i>
                         </div>
                     </div>
                     <div>
                         <h4 class="font-bold text-white text-base">Mode Gelap</h4>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Tampilan gelap yang nyaman di mata pada kondisi minim cahaya.</p>
+                        <p class="text-xs text-[#9BB0C1] mt-1 leading-relaxed">Nuansa Deep Marine #0D1821 yang nyaman di mata pada kondisi minim cahaya.</p>
                     </div>
 
                     <!-- Mini Preview Box -->
-                    <div class="mt-4 p-3 rounded-xl bg-slate-800 border border-slate-700 shadow-sm space-y-2">
+                    <div class="mt-4 p-3 rounded-xl bg-[#152533] border border-[#243B4D] shadow-sm space-y-2">
                         <div class="flex items-center justify-between">
-                            <div class="h-2 w-16 bg-slate-600 rounded"></div>
-                            <div class="h-2 w-8 bg-indigo-500 rounded"></div>
+                            <div class="h-2 w-16 bg-[#1C6B98] rounded"></div>
+                            <div class="h-2 w-8 bg-[#F6C430] rounded"></div>
                         </div>
-                        <div class="h-2 w-full bg-slate-700 rounded"></div>
-                        <div class="h-2 w-3/4 bg-slate-700 rounded"></div>
+                        <div class="h-2 w-full bg-[#243B4D] rounded"></div>
+                        <div class="h-2 w-3/4 bg-[#1B3042] rounded"></div>
                     </div>
                 </label>
 
                 <!-- System Mode Card -->
-                <label class="relative flex flex-col p-5 bg-slate-50/70 border-2 rounded-2xl cursor-pointer hover:bg-white transition-all duration-200 group theme-card text-slate-800" data-theme="system">
+                <label class="relative flex flex-col p-5 bg-[#F8F9F4] border-2 rounded-2xl cursor-pointer hover:bg-white transition-all duration-200 group theme-card text-slate-800" data-theme="system">
                     <input type="radio" name="theme" value="system" class="sr-only" id="theme-system">
                     <div class="flex items-center justify-between mb-4">
-                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                        <div class="w-10 h-10 rounded-xl bg-[#EBF5FA] text-[#1C6B98] flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                             <i class="fas fa-desktop"></i>
                         </div>
                         <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center check-ring transition-colors">
@@ -110,10 +110,10 @@
                     </div>
 
                     <!-- Mini Preview Box -->
-                    <div class="mt-4 p-3 rounded-xl bg-gradient-to-r from-white to-slate-800 border border-slate-200 shadow-sm space-y-2">
+                    <div class="mt-4 p-3 rounded-xl bg-gradient-to-r from-[#F8F9F4] to-[#0D1821] border border-[#E5E9E2] shadow-sm space-y-2">
                         <div class="flex items-center justify-between">
-                            <div class="h-2 w-16 bg-slate-400 rounded"></div>
-                            <div class="h-2 w-8 bg-blue-500 rounded"></div>
+                            <div class="h-2 w-16 bg-[#1C6B98] rounded"></div>
+                            <div class="h-2 w-8 bg-[#F6C430] rounded"></div>
                         </div>
                         <div class="h-2 w-full bg-slate-300/50 rounded"></div>
                         <div class="h-2 w-3/4 bg-slate-300/50 rounded"></div>
@@ -124,10 +124,10 @@
             <!-- Submit Action Footer -->
             <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
                 <p class="text-xs text-gray-500">
-                    <i class="fas fa-info-circle text-primary mr-1"></i> Perubahan tema akan langsung diterapkan secara otomatis.
+                    <i class="fas fa-info-circle text-[#1C6B98] mr-1"></i> Perubahan tema akan langsung diterapkan secara otomatis.
                 </p>
-                <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-primary to-dark text-white font-semibold rounded-xl shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-200 flex items-center gap-2 text-sm">
-                    <i class="fas fa-save"></i> Simpan Pengaturan
+                <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-[#1C6B98] to-[#13384F] text-white font-semibold rounded-xl shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-200 flex items-center gap-2 text-sm">
+                    <i class="fas fa-save text-[#F6C430]"></i> Simpan Pengaturan
                 </button>
             </div>
         </form>

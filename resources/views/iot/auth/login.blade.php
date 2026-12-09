@@ -3,16 +3,16 @@
 @section('title', 'Login')
 
 @section('content')
-<div class="bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 space-y-8">
+<div class="bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-[#1C6B98]/10 border border-[#E5E9E2] space-y-8">
     
     <!-- Card Header -->
     <div class="text-center space-y-2">
-        <div class="inline-flex p-3 rounded-2xl bg-primary-50 text-primary mb-2">
+        <div class="inline-flex p-3.5 rounded-2xl bg-[#EBF5FA] text-[#1C6B98] border border-[#1C6B98]/15 mb-2">
             <i class="fa-solid fa-right-to-bracket text-2xl"></i>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Selamat Datang Kembali</h2>
-        <p class="text-sm text-gray-500">
-            Masuk ke sistem monitoring Pengeringan Anda
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1A2421] tracking-tight">Selamat Datang Kembali</h2>
+        <p class="text-sm text-[#60706B]">
+            Masuk ke sistem monitoring Pengeringan SRI PINTAR
         </p>
     </div>
 

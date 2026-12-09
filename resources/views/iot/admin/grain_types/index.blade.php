@@ -79,8 +79,8 @@
                 <p class="text-sm text-gray-500 dark:text-slate-400 mt-0.5">Kelola jenis-jenis gabah yang tersedia</p>
             </div>
             <a href="{{ route('iot.admin.grain_types.create') }}" 
-               class="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-primary to-dark dark:from-indigo-600 dark:to-indigo-800 text-white rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-105">
-                <i class="fas fa-plus mr-2"></i>
+               class="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-[#1C6B98] to-[#13384F] text-white rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-105 text-sm font-semibold">
+                <i class="fas fa-plus mr-2 text-[#F6C430]"></i>
                 <span>Tambah Tipe Gabah</span>
             </a>
         </div>

@@ -32,28 +32,28 @@
         @endif
 
         <!-- Profile Header -->
-        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
-            <div class="bg-gradient-to-r from-primary to-secondary px-6 py-8">
-                <div class="flex flex-col md:flex-row items-center gap-6">
+        <div class="bg-white rounded-3xl shadow-lg overflow-hidden border border-[#E5E9E2]">
+            <div class="bg-gradient-to-r from-[#1C6B98] via-[#17577B] to-[#214019] pcb-pattern px-6 py-8 relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-56 h-56 bg-[#F6C430]/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
                     <div class="relative group">
                         @if ($user->profile_picture)
                             <img src="{{ Storage::url($user->profile_picture) }}"
-                                class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg">
+                                class="w-24 h-24 rounded-3xl object-cover border-4 border-white/30 shadow-lg">
                         @else
                             <div
-                                class="w-24 h-24 rounded-full bg-white/20 flex items-center justify-center text-white text-4xl font-bold border-4 border-white shadow-lg">
+                                class="w-24 h-24 rounded-3xl bg-white/15 backdrop-blur-md flex items-center justify-center text-[#F6C430] text-4xl font-extrabold border-4 border-white/25 shadow-lg">
                                 {{ strtoupper(substr($user->name, 0, 1)) }}
                             </div>
                         @endif
                     </div>
                     <div class="text-center md:text-left">
-                        <h2 class="text-2xl font-bold text-white">{{ $user->name }}</h2>
-                        <p class="text-white/80">@ {{ $user->username }}</p>
-                        <p class="text-white/70 text-sm mt-1">{{ $user->email }}</p>
-                        <div
-                            class="mt-2 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-white/20 text-white">
-                            <i class="fas fa-building mr-1 text-xs"></i> Client
+                        <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-[#FEF9E6] border border-white/20 mb-2">
+                            <i class="fas fa-building mr-1.5 text-[#F6C430] text-xs"></i> Akun Client RMU
                         </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">{{ $user->name }}</h2>
+                        <p class="text-white/85 text-sm font-medium">@ {{ $user->username }}</p>
+                        <p class="text-white/75 text-xs sm:text-sm mt-1">{{ $user->email }}</p>
                     </div>
                 </div>
             </div>
@@ -188,8 +188,8 @@
                     </div>
 
                     <button type="submit"
-                        class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-2.5 rounded-lg hover:shadow-lg transition-all duration-200 font-medium transform hover:scale-[1.02]">
-                        <i class="fas fa-save mr-2"></i> Simpan Perubahan
+                        class="w-full bg-gradient-to-r from-[#46863C] to-[#214019] text-white py-2.5 rounded-xl hover:shadow-lg transition-all duration-200 font-semibold transform hover:scale-[1.01]">
+                        <i class="fas fa-save mr-2 text-[#F6C430]"></i> Simpan Perubahan RMU
                     </button>
                 </form>
             </div>

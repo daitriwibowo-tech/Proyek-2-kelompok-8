@@ -64,17 +64,13 @@ class IotDevice extends Model
         return $this->status === self::STATUS_NORMAL || $this->status === self::STATUS_ON;
     }
     
-    public function isOnline(): bool
+    public function isOnline(int $timeoutSeconds = 10): bool
     {
-        if ($this->status === self::STATUS_ON || $this->status === 'online' || $this->status === 'on') {
-            return true;
-        }
-
         if (!$this->last_ping_at) {
             return false;
         }
-        
-        return $this->last_ping_at->diffInSeconds(now()) <= 300;
+
+        return $this->last_ping_at->greaterThanOrEqualTo(now()->subSeconds($timeoutSeconds));
     }
 
     public function getDisplayStatus(): string
@@ -224,7 +220,7 @@ class IotDevice extends Model
      */
     public function resetStatusAfterFailedClaim(): void
     {
-        $isOnline = $this->last_ping_at && $this->last_ping_at->diffInSeconds(now()) <= self::OFFLINE_TIMEOUT_SECONDS;
+        $isOnline = $this->isOnline(self::OFFLINE_TIMEOUT_SECONDS);
         
         $this->update([
             'status' => $isOnline ? self::STATUS_ON : self::STATUS_NORMAL

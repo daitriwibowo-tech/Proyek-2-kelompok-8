@@ -342,8 +342,7 @@ class DeviceStatusService
             'periods' => $periods,
             'current_status' => $iotPartner->status,
             'last_seen' => $iotPartner->last_seen_at,
-            'is_online' => $iotPartner->status === 'online' && $iotPartner->last_seen_at && 
-                          $iotPartner->last_seen_at->diffInSeconds(now()) <= self::TIMEOUT_SECONDS,
+            'is_online' => $iotPartner->isOnline(self::TIMEOUT_SECONDS),
             'uptime_percentage' => $totalSeconds > 0 ? round(($onlineSeconds / $totalSeconds) * 100, 2) : 0,
             'total_status_changes' => count($filteredLogs)
         ];
@@ -360,7 +359,7 @@ class DeviceStatusService
         
         return $devices->map(function($device) {
             $lastSeen = $device->last_seen_at;
-            $isOnline = $lastSeen && $lastSeen->diffInSeconds(now()) <= self::TIMEOUT_SECONDS;
+            $isOnline = $device->isOnline(self::TIMEOUT_SECONDS);
             
             // Jika seharusnya online tapi status off, perbaiki
             if ($isOnline && $device->status === 'offline') {

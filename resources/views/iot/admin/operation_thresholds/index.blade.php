@@ -47,46 +47,46 @@
     <!-- Header Stats (2 Cards: Agitator & Blower) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <!-- Threshold Agitator Card -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-gray-100/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-4 -bottom-4 w-20 h-20 sm:w-24 sm:h-24 bg-blue-500/5 dark:bg-blue-500/10 rounded-full blur-xl group-hover:bg-blue-500/10 transition-all"></div>
+        <div class="bg-white dark:bg-[#152533] rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] dark:border-[#243B4D] shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 sm:w-24 sm:h-24 bg-[#F08519]/10 rounded-full blur-xl"></div>
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-400 mb-1">Threshold Agitator</p>
-                    <h3 class="text-xl sm:text-2xl font-bold text-blue-700 dark:text-blue-400">
+                    <h3 class="text-xl sm:text-2xl font-bold text-[#F08519] tabular-nums">
                         @if($agitatorThreshold)
                             {{ $agitatorThreshold->operationType->symbol ?? '' }} {{ $agitatorThreshold->threshold_value }}
                         @else
                             <span class="text-sm text-gray-400 dark:text-slate-500 font-normal">Belum Diatur</span>
                         @endif
                     </h3>
-                    <span class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 mt-1">
-                        <i class="fas fa-fan text-[10px]"></i> Pengaduk
+                    <span class="inline-flex items-center gap-1 text-xs font-medium text-[#F08519] mt-1">
+                        <i class="fas fa-fan text-[10px]"></i> Sensor Status Pengaduk (SPHA)
                     </span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-[#FEF2E6] dark:bg-[#F08519]/20 text-[#F08519] flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
                     <i class="fas fa-fan"></i>
                 </div>
             </div>
         </div>
 
         <!-- Threshold Blower Card -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-gray-100/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-4 -bottom-4 w-20 h-20 sm:w-24 sm:h-24 bg-amber-500/5 dark:bg-amber-500/10 rounded-full blur-xl group-hover:bg-amber-500/10 transition-all"></div>
+        <div class="bg-white dark:bg-[#152533] rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] dark:border-[#243B4D] shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-20 h-20 sm:w-24 sm:h-24 bg-[#1C6B98]/10 rounded-full blur-xl"></div>
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-400 mb-1">Threshold Blower</p>
-                    <h3 class="text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-400">
+                    <h3 class="text-xl sm:text-2xl font-bold text-[#1C6B98] dark:text-[#9CD5FF] tabular-nums">
                         @if($blowerThreshold)
                             {{ $blowerThreshold->operationType->symbol ?? '' }} {{ $blowerThreshold->threshold_value }}
                         @else
                             <span class="text-sm text-gray-400 dark:text-slate-500 font-normal">Belum Diatur</span>
                         @endif
                     </h3>
-                    <span class="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400 mt-1">
-                        <i class="fas fa-wind text-[10px]"></i> Kipas Udara
+                    <span class="inline-flex items-center gap-1 text-xs font-medium text-[#1C6B98] dark:text-[#9CD5FF] mt-1">
+                        <i class="fas fa-wind text-[10px]"></i> Sensor Status Kipas Udara (SPHA)
                     </span>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-[#EBF5FA] dark:bg-[#1C6B98]/25 text-[#1C6B98] dark:text-[#9CD5FF] flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
                     <i class="fas fa-wind"></i>
                 </div>
             </div>
@@ -96,18 +96,17 @@
     <!-- Threshold Configurations Section (Agitator Left, Blower Right) -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Left: Card Agitator Threshold -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100/80 dark:border-slate-700/60 p-6 space-y-4">
-            <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-slate-700/60">
+        <div class="bg-white dark:bg-[#152533] rounded-2xl shadow-sm border border-[#E5E9E2] dark:border-[#243B4D] p-6 space-y-4">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-[#243B4D]">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center">
+                    <div class="w-10 h-10 bg-[#FEF2E6] dark:bg-[#F08519]/20 text-[#F08519] rounded-xl flex items-center justify-center">
                         <i class="fas fa-fan text-lg"></i>
                     </div>
                     <div>
                         <h3 class="font-bold text-gray-800 dark:text-slate-100 text-sm">Agitator Threshold</h3>
-                        <p class="text-xs text-gray-500 dark:text-slate-400">Konfigurasi tunggal untuk pengaduk</p>
+                        <p class="text-xs text-gray-500 dark:text-slate-400">Konfigurasi batas status sensor pengaduk</p>
                     </div>
                 </div>
-                {{-- <span class="px-2.5 py-1 text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 rounded-full border border-blue-200 dark:border-blue-800/60">Single Data</span> --}}
             </div>
 
             <form action="{{ route('iot.admin.agitator_thresholds.update') }}" method="POST" class="space-y-4">
@@ -115,7 +114,7 @@
                 <div>
                     <label class="block text-xs font-bold text-gray-700 dark:text-slate-200 uppercase tracking-wider mb-2">Tipe Operasi (ID 1 - 4)</label>
                     <select name="operation_type_id" required 
-                            class="w-full px-4 py-2.5 bg-gray-50/50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium">
+                            class="w-full px-4 py-2.5 bg-gray-50/50 dark:bg-[#0D1821] border border-gray-200 dark:border-[#243B4D] rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-[#0D1821] focus:outline-none focus:ring-2 focus:ring-[#F08519]/20 focus:border-[#F08519] transition-all font-medium">
                         <option value="" disabled {{ !$agitatorThreshold ? 'selected' : '' }}>-- Pilih Operasi --</option>
                         @foreach($thresholdOperationTypes as $op)
                             <option value="{{ $op->id }}" {{ ($agitatorThreshold && $agitatorThreshold->operation_type_id == $op->id) ? 'selected' : '' }}>
@@ -123,7 +122,7 @@
                             </option>
                         @endforeach
                     </select>
-                    <p class="text-[11px] text-blue-600 dark:text-blue-400 mt-1.5 flex items-center gap-1">
+                    <p class="text-[11px] text-[#F08519] mt-1.5 flex items-center gap-1">
                         <i class="fas fa-info-circle"></i> Khusus operasi pembanding threshold (ID 1-4: <strong>&gt;, &lt;, &gt;=, &lt;=</strong>).
                     </p>
                 </div>
@@ -133,11 +132,11 @@
                     <input type="number" step="any" name="threshold_value" required 
                            value="{{ $agitatorThreshold ? $agitatorThreshold->threshold_value : '' }}"
                            placeholder="Contoh: 50.5" 
-                           class="w-full px-4 py-2.5 bg-gray-50/50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                           class="w-full px-4 py-2.5 bg-gray-50/50 dark:bg-[#0D1821] border border-gray-200 dark:border-[#243B4D] rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-[#0D1821] focus:outline-none focus:ring-2 focus:ring-[#F08519]/20 focus:border-[#F08519] transition-all">
                 </div>
 
                 <button type="submit" 
-                        class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all duration-200 flex items-center justify-center space-x-2">
+                        class="w-full py-2.5 bg-[#F08519] hover:bg-[#D97310] text-white rounded-xl font-semibold text-xs shadow-md transition-all duration-200 flex items-center justify-center space-x-2">
                     <i class="fas fa-save"></i>
                     <span>Simpan Threshold Agitator</span>
                 </button>
@@ -145,18 +144,17 @@
         </div>
 
         <!-- Right: Card Blower Threshold -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100/80 dark:border-slate-700/60 p-6 space-y-4">
-            <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-slate-700/60">
+        <div class="bg-white dark:bg-[#152533] rounded-2xl shadow-sm border border-[#E5E9E2] dark:border-[#243B4D] p-6 space-y-4">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-[#243B4D]">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center">
+                    <div class="w-10 h-10 bg-[#EBF5FA] dark:bg-[#1C6B98]/25 text-[#1C6B98] dark:text-[#9CD5FF] rounded-xl flex items-center justify-center">
                         <i class="fas fa-wind text-lg"></i>
                     </div>
                     <div>
                         <h3 class="font-bold text-gray-800 dark:text-slate-100 text-sm">Blower Threshold</h3>
-                        <p class="text-xs text-gray-500 dark:text-slate-400">Konfigurasi tunggal untuk kipas blower</p>
+                        <p class="text-xs text-gray-500 dark:text-slate-400">Konfigurasi batas status sensor kipas blower</p>
                     </div>
                 </div>
-                {{-- <span class="px-2.5 py-1 text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 rounded-full border border-amber-200 dark:border-amber-800/60">Single Data</span> --}}
             </div>
 
             <form action="{{ route('iot.admin.blower_thresholds.update') }}" method="POST" class="space-y-4">
@@ -164,7 +162,7 @@
                 <div>
                     <label class="block text-xs font-bold text-gray-700 dark:text-slate-200 uppercase tracking-wider mb-2">Tipe Operasi (ID 1 - 4)</label>
                     <select name="operation_type_id" required 
-                            class="w-full px-4 py-2.5 bg-gray-50/50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium">
+                            class="w-full px-4 py-2.5 bg-gray-50/50 dark:bg-[#0D1821] border border-gray-200 dark:border-[#243B4D] rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-[#0D1821] focus:outline-none focus:ring-2 focus:ring-[#1C6B98]/20 focus:border-[#1C6B98] transition-all font-medium">
                         <option value="" disabled {{ !$blowerThreshold ? 'selected' : '' }}>-- Pilih Operasi --</option>
                         @foreach($thresholdOperationTypes as $op)
                             <option value="{{ $op->id }}" {{ ($blowerThreshold && $blowerThreshold->operation_type_id == $op->id) ? 'selected' : '' }}>
@@ -172,7 +170,7 @@
                             </option>
                         @endforeach
                     </select>
-                    <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1.5 flex items-center gap-1">
+                    <p class="text-[11px] text-[#1C6B98] dark:text-[#9CD5FF] mt-1.5 flex items-center gap-1">
                         <i class="fas fa-info-circle"></i> Khusus operasi pembanding threshold (ID 1-4: <strong>&gt;, &lt;, &gt;=, &lt;=</strong>).
                     </p>
                 </div>
@@ -182,11 +180,11 @@
                     <input type="number" step="any" name="threshold_value" required 
                            value="{{ $blowerThreshold ? $blowerThreshold->threshold_value : '' }}"
                            placeholder="Contoh: 60.0" 
-                           class="w-full px-4 py-2.5 bg-gray-50/50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                           class="w-full px-4 py-2.5 bg-gray-50/50 dark:bg-[#0D1821] border border-gray-200 dark:border-[#243B4D] rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-[#0D1821] focus:outline-none focus:ring-2 focus:ring-[#1C6B98]/20 focus:border-[#1C6B98] transition-all">
                 </div>
 
                 <button type="submit" 
-                        class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all duration-200 flex items-center justify-center space-x-2">
+                        class="w-full py-2.5 bg-[#1C6B98] hover:bg-[#155275] text-white rounded-xl font-semibold text-xs shadow-md transition-all duration-200 flex items-center justify-center space-x-2">
                     <i class="fas fa-save"></i>
                     <span>Simpan Threshold Blower</span>
                 </button>
@@ -271,7 +269,7 @@
     <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm transition-opacity" onclick="closeCreateOperationModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4">
         <div class="relative w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden transform transition-all border border-gray-100 dark:border-slate-700">
-            <div class="px-6 py-4 bg-gradient-to-r from-primary to-dark dark:from-indigo-600 dark:to-indigo-800 text-white flex items-center justify-between">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#1C6B98] to-[#13384F] text-white flex items-center justify-between">
                 <h3 class="font-bold text-base flex items-center space-x-2">
                     <i class="fas fa-plus-circle"></i>
                     <span>Tambah Tipe Operasi</span>
@@ -315,7 +313,7 @@
     <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm transition-opacity" onclick="closeEditOperationModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4">
         <div class="relative w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden transform transition-all border border-gray-100 dark:border-slate-700">
-            <div class="px-6 py-4 bg-gradient-to-r from-primary to-dark dark:from-indigo-600 dark:to-indigo-800 text-white flex items-center justify-between">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#1C6B98] to-[#13384F] text-white flex items-center justify-between">
                 <h3 class="font-bold text-base flex items-center space-x-2">
                     <i class="fas fa-edit"></i>
                     <span>Edit Tipe Operasi</span>

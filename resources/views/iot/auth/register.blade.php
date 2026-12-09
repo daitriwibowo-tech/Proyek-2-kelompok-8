@@ -3,16 +3,16 @@
 @section('title', 'Register Client')
 
 @section('content')
-<div class="bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 space-y-8 max-w-xl mx-auto">
+<div class="bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-[#1C6B98]/10 border border-[#E5E9E2] space-y-8 max-w-xl mx-auto">
     
     <!-- Card Header -->
     <div class="text-center space-y-2">
-        <div class="inline-flex p-3 rounded-2xl bg-primary-50 text-primary mb-2">
+        <div class="inline-flex p-3.5 rounded-2xl bg-[#EDF6EC] text-[#46863C] border border-[#46863C]/20 mb-2">
             <i class="fa-solid fa-user-plus text-2xl"></i>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Pendaftaran Akun Client</h2>
-        <p class="text-sm text-gray-500">
-            Daftarkan bisnis penggilingan padi (RMU) Anda ke sistem IoT Smart Monitoring
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1A2421] tracking-tight">Pendaftaran Akun Client</h2>
+        <p class="text-sm text-[#60706B]">
+            Daftarkan bisnis penggilingan padi (RMU) Anda ke sistem monitoring IoT SRI PINTAR
         </p>
     </div>
 

@@ -119,6 +119,11 @@ class IotPartner extends Model
         return $this->hasMany(MoistureSensorCalibration::class);
     }
 
+    public function moistureCalibrationDefault(): HasOne
+    {
+        return $this->hasOne(MoistureCalibrationDefault::class, 'iot_partner_id');
+    }
+
     public function agitatorThresholdCalibrations(): HasMany
     {
         return $this->hasMany(AgitatorThresholdCalibration::class, 'iot_partner_id');
@@ -198,7 +203,7 @@ class IotPartner extends Model
             return false;
         }
 
-        return $this->last_seen_at->diffInSeconds(now()) <= $timeoutSeconds;
+        return $this->last_seen_at->greaterThanOrEqualTo(now()->subSeconds($timeoutSeconds));
     }
 
     /**
@@ -267,14 +272,14 @@ class IotPartner extends Model
             return $this->last_seen_at && $this->last_seen_at->between($startDate, $endDate) ? 100 : 0;
         }
 
-        $totalSeconds = $endDate->diffInSeconds($startDate);
+        $totalSeconds = abs($startDate->diffInSeconds($endDate));
         $onlineSeconds = 0;
         $lastTimestamp = $startDate;
         $currentStatus = $logs->first()->status;
 
         foreach ($logs as $log) {
             if ($currentStatus === 'online') {
-                $onlineSeconds += $log->created_at->diffInSeconds($lastTimestamp);
+                $onlineSeconds += abs($lastTimestamp->diffInSeconds($log->created_at));
             }
             $currentStatus = $log->status;
             $lastTimestamp = $log->created_at;
@@ -282,7 +287,7 @@ class IotPartner extends Model
 
         // Handle last period
         if ($currentStatus === 'online') {
-            $onlineSeconds += $endDate->diffInSeconds($lastTimestamp);
+            $onlineSeconds += abs($lastTimestamp->diffInSeconds($endDate));
         }
 
         return $totalSeconds > 0 ? round(($onlineSeconds / $totalSeconds) * 100, 2) : 0;
@@ -297,7 +302,7 @@ class IotPartner extends Model
             return 'Never';
         }
 
-        $diffInSeconds = $this->last_seen_at->diffInSeconds(now());
+        $diffInSeconds = (int) abs($this->last_seen_at->diffInSeconds(now()));
 
         if ($diffInSeconds < 60) {
             return "{$diffInSeconds} seconds ago";

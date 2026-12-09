@@ -39,8 +39,8 @@
         {{-- 1. Header Banner & Device Metrics Card --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100/80 overflow-hidden">
             {{-- Header Banner --}}
-            <div class="bg-gradient-to-r from-primary via-dark to-primary px-4 sm:px-6 py-4 sm:py-5 text-white relative overflow-hidden">
-                <div class="absolute -right-6 -bottom-6 w-32 h-32 sm:w-40 sm:h-40 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="bg-gradient-to-r from-[#1C6B98] via-[#154A69] to-[#214019] pcb-pattern px-4 sm:px-6 py-4 sm:py-5 text-white relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 w-32 h-32 sm:w-40 sm:h-40 bg-[#F6C430]/15 rounded-full blur-2xl pointer-events-none"></div>
                 <div class="flex justify-between items-center flex-wrap gap-4 relative z-10">
                     <div class="flex items-center space-x-3 sm:space-x-4">
                         <div class="w-11 h-11 sm:w-14 sm:h-14 bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center text-white text-lg sm:text-2xl shadow-inner shrink-0 border border-white/10">
@@ -100,15 +100,15 @@
                     </div>
                     @if ($device->iot_type_id == 1)
                         <div class="bg-gray-50/80 border border-gray-100 rounded-2xl p-4 transition-all hover:bg-gray-50">
-                            <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">Kalibrasi Moisture</p>
-                            <p id="currentOffset" class="text-xl sm:text-2xl font-bold mt-1.5 text-gray-800">
+                            <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">Kompensasi Moisture</p>
+                            <p id="currentOffset" class="text-xl sm:text-2xl font-bold mt-1.5 text-gray-800 tabular-nums">
                                 {{ number_format($device->current_moisture_offset, 2) }} %
                             </p>
                         </div>
                     @elseif ($device->iot_type_id == 2)
                         <div class="bg-gray-50/80 border border-gray-100 rounded-2xl p-4 transition-all hover:bg-gray-50">
-                            <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">Threshold Agitator</p>
-                            <p id="topAgitatorOffset" class="text-lg sm:text-xl font-bold mt-1.5 text-primary">
+                            <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">Kompensasi Agitator</p>
+                            <p id="topAgitatorOffset" class="text-lg sm:text-xl font-bold mt-1.5 text-[#F08519] tabular-nums">
                                 @if($currentAgitatorCalibration)
                                     <span class="font-mono">{{ $currentAgitatorCalibration->operatorType->symbol }}</span> {{ number_format($currentAgitatorCalibration->threshold_value, 2) }}
                                 @else
@@ -117,8 +117,8 @@
                             </p>
                         </div>
                         <div class="bg-gray-50/80 border border-gray-100 rounded-2xl p-4 transition-all hover:bg-gray-50">
-                            <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">Threshold Blower</p>
-                            <p id="topBlowerOffset" class="text-lg sm:text-xl font-bold mt-1.5 text-secondary">
+                            <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-400">Kompensasi Blower</p>
+                            <p id="topBlowerOffset" class="text-lg sm:text-xl font-bold mt-1.5 text-[#1C6B98] tabular-nums">
                                 @if($currentBlowerCalibration)
                                     <span class="font-mono">{{ $currentBlowerCalibration->operatorType->symbol }}</span> {{ number_format($currentBlowerCalibration->threshold_value, 2) }}
                                 @else
@@ -134,18 +134,18 @@
         {{-- 2. Installation Section --}}
         <div id="pairingSection"></div>
 
-        {{-- 3. Calibration Section --}}
+        {{-- 3. Calibration / Kompensasi Section --}}
         @if ($device->iot_type_id == 1)
-            <div class="border border-gray-200/80 rounded-2xl overflow-hidden shadow-sm bg-white">
-                <div class="bg-gray-50/80 px-4 sm:px-5 py-3.5 border-b border-gray-200/80 flex justify-between items-center flex-wrap gap-2">
+            <div class="border border-[#E5E9E2] rounded-2xl overflow-hidden shadow-sm bg-white">
+                <div class="bg-[#F8F9F4] px-4 sm:px-5 py-3.5 border-b border-[#E5E9E2] flex justify-between items-center flex-wrap gap-2">
                     <div>
                         <h3 class="font-bold text-gray-800 flex items-center text-sm sm:text-base gap-2">
-                            <span class="material-symbols-outlined text-primary text-xl">speed</span>
-                            Kalibrasi Sensor Moisture
+                            <span class="material-symbols-outlined text-[#1C6B98] text-xl">speed</span>
+                            Kompensasi Sensor Moisture
                         </h3>
                         <p class="text-xs text-gray-500 mt-0.5">
                             Offset Aktif saat ini: 
-                            <span class="font-semibold {{ ($device->current_moisture_offset ?? 0) >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                            <span class="font-semibold {{ ($device->current_moisture_offset ?? 0) >= 0 ? 'text-[#46863C]' : 'text-red-600' }}">
                                 {{ ($device->current_moisture_offset ?? 0) >= 0 ? '+' : '' }}{{ number_format($device->current_moisture_offset ?? 0, 2) }}%
                             </span>
                         </p>
@@ -154,39 +154,39 @@
                 </div>
                 <div class="p-4">
                     <div id="calibrationHistoryContainer" class="space-y-2 max-h-80 overflow-y-auto">
-                        <div class="text-center py-4 text-gray-500 text-xs sm:text-sm">Memuat data kalibrasi...</div>
+                        <div class="text-center py-4 text-gray-500 text-xs sm:text-sm">Memuat data kompensasi...</div>
                     </div>
                 </div>
             </div>
         @elseif ($device->iot_type_id == 2)
-            {{-- SPHA Calibration Section (Agitator & Blower) --}}
+            {{-- SPHA Kompensasi Section (Agitator & Blower) --}}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                {{-- Agitator Calibration Card --}}
-                <div class="border border-gray-200/80 rounded-2xl overflow-hidden bg-white shadow-sm">
-                    <div class="bg-gray-50/80 px-4 sm:px-5 py-3.5 border-b border-gray-200/80 flex justify-between items-center flex-wrap gap-2">
+                {{-- Agitator Kompensasi Card --}}
+                <div class="border border-[#E5E9E2] rounded-2xl overflow-hidden bg-white shadow-sm">
+                    <div class="bg-[#F8F9F4] px-4 sm:px-5 py-3.5 border-b border-[#E5E9E2] flex justify-between items-center flex-wrap gap-2">
                         <h3 class="font-bold text-gray-800 flex items-center gap-2 text-sm sm:text-base">
-                            <span class="material-symbols-outlined text-primary text-xl">sync</span>
-                            Kalibrasi Sensor Agitator
+                            <span class="material-symbols-outlined text-[#F08519] text-xl">sync</span>
+                            Kompensasi Sensor Agitator
                         </h3>
                         <div id="agitatorCalBtnContainer">
                             @if ($device->is_drying)
-                                <button type="button" disabled title="Perangkat sedang melakukan proses pengeringan. Kalibrasi agitator tidak dapat dilakukan." class="px-3 py-1.5 bg-gray-300 text-gray-500 text-xs font-semibold rounded-xl cursor-not-allowed flex items-center gap-1.5 shadow-sm">
-                                    <span class="material-symbols-outlined text-sm">tune</span> Set Kalibrasi
+                                <button type="button" disabled title="Perangkat sedang melakukan proses pengeringan. Kompensasi agitator tidak dapat dilakukan." class="px-3 py-1.5 bg-gray-300 text-gray-500 text-xs font-semibold rounded-xl cursor-not-allowed flex items-center gap-1.5 shadow-sm">
+                                    <span class="material-symbols-outlined text-sm">tune</span> Set Kompensasi
                                 </button>
                             @else
-                                <button type="button" onclick="openAgitatorModal()" class="px-3.5 py-1.5 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary/90 transition-all flex items-center gap-1.5 shadow-sm">
-                                    <span class="material-symbols-outlined text-sm">tune</span> Set Kalibrasi
+                                <button type="button" onclick="openAgitatorModal()" class="px-3.5 py-1.5 bg-[#F08519] text-white text-xs font-semibold rounded-xl hover:bg-[#D97310] transition-all flex items-center gap-1.5 shadow-sm">
+                                    <span class="material-symbols-outlined text-sm">tune</span> Set Kompensasi
                                 </button>
                             @endif
                         </div>
                     </div>
                     <div class="p-4 sm:p-5 space-y-4">
-                        <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-3.5 flex justify-between items-center">
+                        <div class="bg-[#FEF2E6]/70 border border-[#F08519]/20 rounded-2xl p-3.5 flex justify-between items-center">
                             <div>
                                 <p class="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider font-bold">Aturan Server (Aktif)</p>
-                                <p class="text-xl font-bold text-gray-800 mt-0.5" id="currentAgitatorRule">
+                                <p class="text-xl font-bold text-gray-800 mt-0.5 tabular-nums" id="currentAgitatorRule">
                                     @if($currentAgitatorCalibration)
-                                        <span class="text-primary font-mono text-2xl font-black mr-1">{{ $currentAgitatorCalibration->operatorType->symbol }}</span> {{ number_format($currentAgitatorCalibration->threshold_value, 2) }}
+                                        <span class="text-[#F08519] font-mono text-2xl font-black mr-1">{{ $currentAgitatorCalibration->operatorType->symbol }}</span> {{ number_format($currentAgitatorCalibration->threshold_value, 2) }}
                                     @else
                                         <span class="text-gray-400 text-xs sm:text-sm italic font-normal">Belum Dikonfigurasi</span>
                                     @endif
@@ -201,13 +201,13 @@
                         </div>
 
                         <div>
-                            <h4 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Riwayat Kalibrasi Agitator</h4>
+                            <h4 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Riwayat Kompensasi Agitator</h4>
                             <div class="space-y-2 max-h-48 overflow-y-auto pr-1" id="agitatorHistoryList">
                                 @forelse($agitatorCalibrationHistory as $item)
                                     <div class="flex justify-between items-center p-2.5 bg-gray-50 hover:bg-gray-100/80 rounded-xl text-xs transition-colors border border-gray-100">
                                         <div class="flex items-center gap-2">
-                                            <span class="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-mono font-bold">{{ $item->operatorType->symbol }}</span>
-                                            <span class="font-semibold text-gray-800 text-sm">{{ number_format($item->threshold_value, 2) }}</span>
+                                            <span class="w-6 h-6 rounded-lg bg-[#FEF2E6] text-[#F08519] flex items-center justify-center font-mono font-bold">{{ $item->operatorType->symbol }}</span>
+                                            <span class="font-semibold text-gray-800 text-sm tabular-nums">{{ number_format($item->threshold_value, 2) }}</span>
                                         </div>
                                         <div class="text-right text-gray-500">
                                             <span class="font-medium text-gray-700">{{ $item->user->name ?? 'System' }}</span> &bull; 
@@ -215,39 +215,39 @@
                                         </div>
                                     </div>
                                 @empty
-                                    <p class="text-xs text-gray-400 italic text-center py-3">Belum ada riwayat kalibrasi agitator.</p>
+                                    <p class="text-xs text-gray-400 italic text-center py-3">Belum ada riwayat kompensasi agitator.</p>
                                 @endforelse
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {{-- Blower Calibration Card --}}
-                <div class="border border-gray-200/80 rounded-2xl overflow-hidden bg-white shadow-sm">
-                    <div class="bg-gray-50/80 px-4 sm:px-5 py-3.5 border-b border-gray-200/80 flex justify-between items-center flex-wrap gap-2">
+                {{-- Blower Kompensasi Card --}}
+                <div class="border border-[#E5E9E2] rounded-2xl overflow-hidden bg-white shadow-sm">
+                    <div class="bg-[#F8F9F4] px-4 sm:px-5 py-3.5 border-b border-[#E5E9E2] flex justify-between items-center flex-wrap gap-2">
                         <h3 class="font-bold text-gray-800 flex items-center gap-2 text-sm sm:text-base">
-                            <span class="material-symbols-outlined text-primary text-xl">air</span>
-                            Kalibrasi Sensor Blower
+                            <span class="material-symbols-outlined text-[#1C6B98] text-xl">air</span>
+                            Kompensasi Sensor Blower
                         </h3>
                         <div id="blowerCalBtnContainer">
                             @if ($device->is_drying)
-                                <button type="button" disabled title="Perangkat sedang melakukan proses pengeringan. Kalibrasi blower tidak dapat dilakukan." class="px-3 py-1.5 bg-gray-300 text-gray-500 text-xs font-semibold rounded-xl cursor-not-allowed flex items-center gap-1.5 shadow-sm">
-                                    <span class="material-symbols-outlined text-sm">tune</span> Set Kalibrasi
+                                <button type="button" disabled title="Perangkat sedang melakukan proses pengeringan. Kompensasi blower tidak dapat dilakukan." class="px-3 py-1.5 bg-gray-300 text-gray-500 text-xs font-semibold rounded-xl cursor-not-allowed flex items-center gap-1.5 shadow-sm">
+                                    <span class="material-symbols-outlined text-sm">tune</span> Set Kompensasi
                                 </button>
                             @else
-                                <button type="button" onclick="openBlowerModal()" class="px-3.5 py-1.5 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary/90 transition-all flex items-center gap-1.5 shadow-sm">
-                                    <span class="material-symbols-outlined text-sm">tune</span> Set Kalibrasi
+                                <button type="button" onclick="openBlowerModal()" class="px-3.5 py-1.5 bg-[#1C6B98] text-white text-xs font-semibold rounded-xl hover:bg-[#155275] transition-all flex items-center gap-1.5 shadow-sm">
+                                    <span class="material-symbols-outlined text-sm">tune</span> Set Kompensasi
                                 </button>
                             @endif
                         </div>
                     </div>
                     <div class="p-4 sm:p-5 space-y-4">
-                        <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-3.5 flex justify-between items-center">
+                        <div class="bg-[#EBF5FA]/70 border border-[#1C6B98]/20 rounded-2xl p-3.5 flex justify-between items-center">
                             <div>
                                 <p class="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider font-bold">Aturan Server (Aktif)</p>
-                                <p class="text-xl font-bold text-gray-800 mt-0.5" id="currentBlowerRule">
+                                <p class="text-xl font-bold text-gray-800 mt-0.5 tabular-nums" id="currentBlowerRule">
                                     @if($currentBlowerCalibration)
-                                        <span class="text-primary font-mono text-2xl font-black mr-1">{{ $currentBlowerCalibration->operatorType->symbol }}</span> {{ number_format($currentBlowerCalibration->threshold_value, 2) }}
+                                        <span class="text-[#1C6B98] font-mono text-2xl font-black mr-1">{{ $currentBlowerCalibration->operatorType->symbol }}</span> {{ number_format($currentBlowerCalibration->threshold_value, 2) }}
                                     @else
                                         <span class="text-gray-400 text-xs sm:text-sm italic font-normal">Belum Dikonfigurasi</span>
                                     @endif
@@ -262,13 +262,13 @@
                         </div>
 
                         <div>
-                            <h4 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Riwayat Kalibrasi Blower</h4>
+                            <h4 class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Riwayat Kompensasi Blower</h4>
                             <div class="space-y-2 max-h-48 overflow-y-auto pr-1" id="blowerHistoryList">
                                 @forelse($blowerCalibrationHistory as $item)
                                     <div class="flex justify-between items-center p-2.5 bg-gray-50 hover:bg-gray-100/80 rounded-xl text-xs transition-colors border border-gray-100">
                                         <div class="flex items-center gap-2">
-                                            <span class="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-mono font-bold">{{ $item->operatorType->symbol }}</span>
-                                            <span class="font-semibold text-gray-800 text-sm">{{ number_format($item->threshold_value, 2) }}</span>
+                                            <span class="w-6 h-6 rounded-lg bg-[#EBF5FA] text-[#1C6B98] flex items-center justify-center font-mono font-bold">{{ $item->operatorType->symbol }}</span>
+                                            <span class="font-semibold text-gray-800 text-sm tabular-nums">{{ number_format($item->threshold_value, 2) }}</span>
                                         </div>
                                         <div class="text-right text-gray-500">
                                             <span class="font-medium text-gray-700">{{ $item->user->name ?? 'System' }}</span> &bull; 
@@ -276,7 +276,7 @@
                                         </div>
                                     </div>
                                 @empty
-                                    <p class="text-xs text-gray-400 italic text-center py-3">Belum ada riwayat kalibrasi blower.</p>
+                                    <p class="text-xs text-gray-400 italic text-center py-3">Belum ada riwayat kompensasi blower.</p>
                                 @endforelse
                             </div>
                         </div>
@@ -411,10 +411,10 @@
                         <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 mb-4">
                             <span class="material-symbols-outlined text-primary text-3xl">tune</span>
                         </div>
-                        <h3 class="text-lg font-bold leading-6 text-gray-900">Kalibrasi Moisture</h3>
+                        <h3 class="text-lg font-bold leading-6 text-gray-900">Kompensasi Moisture</h3>
                         <div class="mt-4 text-left">
                             <label for="calibration_offset" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
-                                Offset Kalibrasi (%) <span class="text-red-500">*</span>
+                                Offset Kompensasi (%) <span class="text-red-500">*</span>
                             </label>
                             <input type="number" id="calibration_offset" step="0.1" class="w-full rounded-xl border border-gray-200 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 bg-gray-50/50 py-2.5 px-3" placeholder="-50 s/d 50" value="0">
                             <p class="text-xs text-gray-400 mt-1.5">Nilai negatif mengurangi pembacaan, positif menambah</p>
@@ -423,7 +423,7 @@
                 </div>
                 <div class="bg-gray-50/80 px-5 py-3.5 sm:flex sm:flex-row-reverse sm:px-6 gap-2 border-t border-gray-100">
                     <button type="button" id="confirmCalibrationBtn" class="inline-flex w-full justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 transition-all sm:w-auto">
-                        Kirim Kalibrasi
+                        Kirim Kompensasi
                     </button>
                     <button type="button" id="closeCalibrationModalBtn" class="mt-2 sm:mt-0 inline-flex w-full justify-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-all sm:w-auto">
                         Batal
@@ -542,8 +542,8 @@
                             <div class="mx-auto sm:mx-0 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 mb-4">
                                 <span class="material-symbols-outlined text-primary text-2xl">sync</span>
                             </div>
-                            <h3 class="text-lg font-bold leading-6 text-gray-900">Kalibrasi Sensor Agitator</h3>
-                            <p class="text-xs text-gray-500 mt-1">Tentukan kondisi threshold server untuk mengaktifkan status RUNNING (true) pada Agitator SPHA.</p>
+                            <h3 class="text-lg font-bold leading-6 text-gray-900">Kompensasi Sensor Agitator</h3>
+                            <p class="text-xs text-gray-500 mt-1">Tentukan kondisi threshold server untuk mendeteksi status AKTIF (true) pada sensor Agitator SPHA.</p>
                             <div class="mt-4 space-y-4">
                                 <div>
                                     <label for="agitator_operator_type_id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
@@ -568,8 +568,8 @@
                         </div>
                     </div>
                     <div class="bg-gray-50/80 px-5 py-3.5 sm:flex sm:flex-row-reverse sm:px-6 gap-2 border-t border-gray-100">
-                        <button type="button" id="confirmAgitatorCalBtn" onclick="submitAgitatorCalibration()" class="inline-flex w-full justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 transition-all sm:w-auto">
-                            Simpan Kalibrasi
+                        <button type="button" id="confirmAgitatorCalBtn" onclick="submitAgitatorCalibration()" class="inline-flex w-full justify-center rounded-xl bg-[#F08519] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#D97310] transition-all sm:w-auto">
+                            Simpan Kompensasi
                         </button>
                         <button type="button" onclick="closeAgitatorModal()" class="mt-2 sm:mt-0 inline-flex w-full justify-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-all sm:w-auto">
                             Batal
@@ -589,8 +589,8 @@
                             <div class="mx-auto sm:mx-0 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 mb-4">
                                 <span class="material-symbols-outlined text-primary text-2xl">air</span>
                             </div>
-                            <h3 class="text-lg font-bold leading-6 text-gray-900">Kalibrasi Sensor Blower</h3>
-                            <p class="text-xs text-gray-500 mt-1">Tentukan kondisi threshold server untuk mengaktifkan status RUNNING (true) pada Blower SPHA.</p>
+                            <h3 class="text-lg font-bold leading-6 text-gray-900">Kompensasi Sensor Blower</h3>
+                            <p class="text-xs text-gray-500 mt-1">Tentukan kondisi threshold server untuk mendeteksi status AKTIF (true) pada sensor Blower SPHA.</p>
                             <div class="mt-4 space-y-4">
                                 <div>
                                     <label for="blower_operator_type_id" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
@@ -616,7 +616,7 @@
                     </div>
                     <div class="bg-gray-50/80 px-5 py-3.5 sm:flex sm:flex-row-reverse sm:px-6 gap-2 border-t border-gray-100">
                         <button type="button" id="confirmBlowerCalBtn" onclick="submitBlowerCalibration()" class="inline-flex w-full justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 transition-all sm:w-auto">
-                            Simpan Kalibrasi
+                            Simpan Kompensasi
                         </button>
                         <button type="button" onclick="closeBlowerModal()" class="mt-2 sm:mt-0 inline-flex w-full justify-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-all sm:w-auto">
                             Batal
@@ -1026,14 +1026,14 @@
 
             if (isOnline && !isDrying && !hasPendingCal) {
                 container.innerHTML =
-                    `<button onclick="showCalibrationModal()" class="px-4 py-2 bg-primary text-white text-sm rounded-xl hover:bg-primary/90 transition-all font-semibold shadow-sm inline-flex items-center"><span class="material-symbols-outlined text-base mr-1.5">tune</span>Kalibrasi</button>`;
+                    `<button onclick="showCalibrationModal()" class="px-4 py-2 bg-[#1C6B98] text-white text-sm rounded-xl hover:bg-[#155275] transition-all font-semibold shadow-sm inline-flex items-center"><span class="material-symbols-outlined text-base mr-1.5">tune</span>Set Kompensasi</button>`;
             } else {
                 let title = '';
                 if (!isOnline) title = 'Perangkat offline';
                 else if (isDrying) title = 'Perangkat sedang mengering';
-                else if (hasPendingCal) title = 'Sedang proses kalibrasi';
+                else if (hasPendingCal) title = 'Sedang proses kompensasi';
                 container.innerHTML =
-                    `<button disabled class="px-4 py-2 bg-gray-300 text-gray-500 text-sm rounded-xl cursor-not-allowed font-semibold shadow-sm inline-flex items-center" title="${title}"><span class="material-symbols-outlined text-base mr-1.5">tune</span>Kalibrasi</button>`;
+                    `<button disabled class="px-4 py-2 bg-gray-300 text-gray-500 text-sm rounded-xl cursor-not-allowed font-semibold shadow-sm inline-flex items-center" title="${title}"><span class="material-symbols-outlined text-base mr-1.5">tune</span>Set Kompensasi</button>`;
             }
         }
 
@@ -1104,12 +1104,12 @@
                     container.innerHTML = html;
                 } else {
                     container.innerHTML =
-                        '<div class="text-center py-6 text-gray-500"><span class="material-symbols-outlined text-gray-300 text-4xl mb-2 block">history</span>Belum ada riwayat kalibrasi</div>';
+                        '<div class="text-center py-6 text-gray-500"><span class="material-symbols-outlined text-gray-300 text-4xl mb-2 block">history</span>Belum ada riwayat kompensasi</div>';
                 }
             } catch (error) {
                 console.error('Error loading calibration history:', error);
                 document.getElementById('calibrationHistoryContainer').innerHTML =
-                    '<div class="text-center py-4 text-red-500">Gagal memuat riwayat kalibrasi</div>';
+                    '<div class="text-center py-4 text-red-500">Gagal memuat riwayat kompensasi</div>';
             }
         }
 
@@ -1405,7 +1405,7 @@
                 return;
             }
             closeCalibrationModal();
-            showProgressModal('Kalibrasi Moisture', 'calibration');
+            showProgressModal('Kompensasi Moisture', 'calibration');
 
             try {
                 const response = await fetch(`/client/devices/${deviceId}/calibrate`, {
@@ -1465,7 +1465,7 @@
 
                         setTimeout(() => {
                             hideProgressModal();
-                            showSuccessModal(currentAction === 'calibration' ? 'Kalibrasi berhasil!' : (
+                            showSuccessModal(currentAction === 'calibration' ? 'Kompensasi berhasil!' : (
                                 currentAction === 'pair' ? 'Pemasangan berhasil!' :
                                 'Pelepasan berhasil!'));
                             setTimeout(() => window.location.reload(), 2000);
@@ -1490,7 +1490,7 @@
         function showProgressModal(title, action) {
             document.getElementById('progressTitle').innerHTML = title;
             document.getElementById('progressMessage').innerHTML =
-                `Mengirim permintaan ${action === 'pair' ? 'pemasangan' : (action === 'unpair' ? 'pelepasan' : 'kalibrasi')} ke perangkat...`;
+                `Mengirim permintaan ${action === 'pair' ? 'pemasangan' : (action === 'unpair' ? 'pelepasan' : 'kompensasi')} ke perangkat...`;
 
             // Reset steps
             for (let i = 1; i <= 3; i++) {
@@ -1608,24 +1608,24 @@
 
             if (device.is_drying) {
                 if (agitatorContainer) {
-                    agitatorContainer.innerHTML = `<button type="button" disabled title="Perangkat sedang melakukan proses pengeringan. Kalibrasi agitator tidak dapat dilakukan." class="px-3 py-1.5 bg-gray-300 text-gray-500 text-xs font-semibold rounded-xl cursor-not-allowed flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">tune</span> Set Kalibrasi</button>`;
+                    agitatorContainer.innerHTML = `<button type="button" disabled title="Perangkat sedang melakukan proses pengeringan. Kompensasi agitator tidak dapat dilakukan." class="px-3 py-1.5 bg-gray-300 text-gray-500 text-xs font-semibold rounded-xl cursor-not-allowed flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">tune</span> Set Kompensasi</button>`;
                 }
                 if (blowerContainer) {
-                    blowerContainer.innerHTML = `<button type="button" disabled title="Perangkat sedang melakukan proses pengeringan. Kalibrasi blower tidak dapat dilakukan." class="px-3 py-1.5 bg-gray-300 text-gray-500 text-xs font-semibold rounded-xl cursor-not-allowed flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">tune</span> Set Kalibrasi</button>`;
+                    blowerContainer.innerHTML = `<button type="button" disabled title="Perangkat sedang melakukan proses pengeringan. Kompensasi blower tidak dapat dilakukan." class="px-3 py-1.5 bg-gray-300 text-gray-500 text-xs font-semibold rounded-xl cursor-not-allowed flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">tune</span> Set Kompensasi</button>`;
                 }
             } else {
                 if (agitatorContainer) {
-                    agitatorContainer.innerHTML = `<button type="button" onclick="openAgitatorModal()" class="px-3.5 py-1.5 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary/90 transition-all flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">tune</span> Set Kalibrasi</button>`;
+                    agitatorContainer.innerHTML = `<button type="button" onclick="openAgitatorModal()" class="px-3.5 py-1.5 bg-[#F08519] text-white text-xs font-semibold rounded-xl hover:bg-[#D97310] transition-all flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">tune</span> Set Kompensasi</button>`;
                 }
                 if (blowerContainer) {
-                    blowerContainer.innerHTML = `<button type="button" onclick="openBlowerModal()" class="px-3.5 py-1.5 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary/90 transition-all flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">tune</span> Set Kalibrasi</button>`;
+                    blowerContainer.innerHTML = `<button type="button" onclick="openBlowerModal()" class="px-3.5 py-1.5 bg-[#1C6B98] text-white text-xs font-semibold rounded-xl hover:bg-[#155275] transition-all flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm">tune</span> Set Kompensasi</button>`;
                 }
             }
         }
 
         function openAgitatorModal() {
             if (currentIsDrying) {
-                showErrorModal('Perangkat sedang melakukan proses pengeringan. Kalibrasi agitator tidak dapat dilakukan. Silakan tunggu hingga proses pengeringan selesai.');
+                showErrorModal('Perangkat sedang melakukan proses pengeringan. Kompensasi agitator tidak dapat dilakukan. Silakan tunggu hingga proses pengeringan selesai.');
                 return;
             }
             const modal = document.getElementById('agitatorModal');
@@ -1645,7 +1645,7 @@
 
         async function submitAgitatorCalibration() {
             if (currentIsDrying) {
-                showErrorModal('Perangkat sedang melakukan proses pengeringan. Kalibrasi agitator tidak dapat dilakukan. Silakan tunggu hingga proses pengeringan selesai.');
+                showErrorModal('Perangkat sedang melakukan proses pengeringan. Kompensasi agitator tidak dapat dilakukan. Silakan tunggu hingga proses pengeringan selesai.');
                 return;
             }
             const operatorTypeId = document.getElementById('agitator_operator_type_id')?.value;
@@ -1680,26 +1680,26 @@
                 closeAgitatorModal();
 
                 if (data.success) {
-                    showSuccessModal(data.message || 'Kalibrasi Agitator berhasil disimpan.');
+                    showSuccessModal(data.message || 'Kompensasi Agitator berhasil disimpan.');
                     setTimeout(() => window.location.reload(), 1500);
                 } else {
-                    showErrorModal(data.message || 'Gagal menyimpan kalibrasi agitator.');
+                    showErrorModal(data.message || 'Gagal menyimpan kompensasi agitator.');
                 }
             } catch (error) {
                 console.error('Error calibrating agitator:', error);
                 closeAgitatorModal();
-                showErrorModal('Terjadi kesalahan koneksi saat menyimpan kalibrasi agitator.');
+                showErrorModal('Terjadi kesalahan koneksi saat menyimpan kompensasi agitator.');
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.innerHTML = 'Simpan Kalibrasi';
+                    btn.innerHTML = 'Simpan Kompensasi';
                 }
             }
         }
 
         function openBlowerModal() {
             if (currentIsDrying) {
-                showErrorModal('Perangkat sedang melakukan proses pengeringan. Kalibrasi blower tidak dapat dilakukan. Silakan tunggu hingga proses pengeringan selesai.');
+                showErrorModal('Perangkat sedang melakukan proses pengeringan. Kompensasi blower tidak dapat dilakukan. Silakan tunggu hingga proses pengeringan selesai.');
                 return;
             }
             const modal = document.getElementById('blowerModal');
@@ -1719,7 +1719,7 @@
 
         async function submitBlowerCalibration() {
             if (currentIsDrying) {
-                showErrorModal('Perangkat sedang melakukan proses pengeringan. Kalibrasi blower tidak dapat dilakukan. Silakan tunggu hingga proses pengeringan selesai.');
+                showErrorModal('Perangkat sedang melakukan proses pengeringan. Kompensasi blower tidak dapat dilakukan. Silakan tunggu hingga proses pengeringan selesai.');
                 return;
             }
             const operatorTypeId = document.getElementById('blower_operator_type_id')?.value;
@@ -1754,19 +1754,19 @@
                 closeBlowerModal();
 
                 if (data.success) {
-                    showSuccessModal(data.message || 'Kalibrasi Blower berhasil disimpan.');
+                    showSuccessModal(data.message || 'Kompensasi Blower berhasil disimpan.');
                     setTimeout(() => window.location.reload(), 1500);
                 } else {
-                    showErrorModal(data.message || 'Gagal menyimpan kalibrasi blower.');
+                    showErrorModal(data.message || 'Gagal menyimpan kompensasi blower.');
                 }
             } catch (error) {
                 console.error('Error calibrating blower:', error);
                 closeBlowerModal();
-                showErrorModal('Terjadi kesalahan koneksi saat menyimpan kalibrasi blower.');
+                showErrorModal('Terjadi kesalahan koneksi saat menyimpan kompensasi blower.');
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.innerHTML = 'Simpan Kalibrasi';
+                    btn.innerHTML = 'Simpan Kompensasi';
                 }
             }
         }

@@ -76,8 +76,12 @@ class DeviceClaimController extends Controller
      */
     public function getDevicesData()
     {
-        // Device yang online (status 'on') dan belum di claim
-        $availableDevices = IotDevice::where('status', IotDevice::STATUS_ON)
+        $cutoff = \Carbon\Carbon::now()->subSeconds(10);
+
+        // Device yang benar-benar online (last_ping_at dalam 10 detik terakhir) dan belum di claim
+        $availableDevices = IotDevice::where('status', '!=', IotDevice::STATUS_CLAIMED)
+            ->whereNotNull('last_ping_at')
+            ->where('last_ping_at', '>=', $cutoff)
             ->whereDoesntHave('iotPartner')
             ->with('iotType')
             ->get()
@@ -129,7 +133,7 @@ class DeviceClaimController extends Controller
                     'warehouse_name' => ($bedDryer && $bedDryer->warehouse) ? $bedDryer->warehouse->name : '-',
                     'drying_count' => $dryingCount,
                     'last_ping_at' => $device->last_ping_at ? $device->last_ping_at->diffForHumans() : '-',
-                    'is_online' => $device->isOnline()
+                    'is_online' => $partner ? $partner->isOnline(10) : $device->isOnline()
                 ];
             });
         

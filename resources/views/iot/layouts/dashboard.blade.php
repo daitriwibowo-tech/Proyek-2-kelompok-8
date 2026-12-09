@@ -12,9 +12,13 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#355872',
+                        primary: '#1C6B98',
                         secondary: '#9CD5FF',
-                        cream: '#F7F8F0',
+                        paddy: '#46863C',
+                        forest: '#214019',
+                        gold: '#F6C430',
+                        accent: '#F08519',
+                        cream: '#F8F9F4',
                     }
                 }
             }

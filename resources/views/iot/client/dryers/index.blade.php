@@ -16,8 +16,8 @@
             <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Pantau, filter, dan kelola seluruh siklus operasi pengeringan gabah Anda</p>
         </div>
         <a href="{{ route('iot.client.dryers.create') }}"
-           class="inline-flex items-center justify-center px-4 py-2.5 bg-primary text-white rounded-xl hover:bg-primary/90 transition-all duration-200 shadow-sm hover:shadow-md font-medium text-sm gap-2 shrink-0">
-            <span class="material-symbols-outlined text-lg">add_circle</span>
+           class="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-[#46863C] to-[#214019] text-white rounded-xl hover:shadow-lg transition-all duration-200 shadow-sm font-semibold text-sm gap-2 shrink-0">
+            <span class="material-symbols-outlined text-lg text-[#F6C430]">add_circle</span>
             Mulai Pengeringan Baru
         </a>
     </div>
@@ -521,6 +521,21 @@
                 @endif
             </div>
         @endif
+    </div>
+
+    <!-- Panduan Manajemen Pengeringan -->
+    <div class="bg-[#EBF5FA]/70 border border-[#1C6B98]/20 rounded-3xl p-5 sm:p-6">
+        <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#1C6B98] text-[#F6C430] flex items-center justify-center shrink-0 shadow-sm">
+                <span class="material-symbols-outlined text-xl">info</span>
+            </div>
+            <div class="space-y-1">
+                <h4 class="text-sm font-extrabold text-[#1A2421]">Panduan Proses Pengeringan</h4>
+                <p class="text-xs text-[#60706B] leading-relaxed">
+                    Gunakan filter Alamat, Gudang, Bed Dryer, dan Status untuk menelusuri batch pengeringan. Klik <strong>Monitor</strong> pada sesi yang sedang berlangsung untuk membuka grafik sensor SPR &amp; SPHA secara live, atau <strong>Isi Berat Akhir</strong> pada batch berstatus Finalisasi.
+                </p>
+            </div>
+        </div>
     </div>
 </div>
 

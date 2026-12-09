@@ -147,6 +147,21 @@
                 <p class="mt-2 text-gray-500">Memuat data perangkat...</p>
             </div>
         </div>
+
+        <!-- Panduan Device Saya -->
+        <div class="bg-[#EBF5FA]/70 border border-[#1C6B98]/20 rounded-3xl p-5 sm:p-6">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-[#1C6B98] text-[#F6C430] flex items-center justify-center shrink-0 shadow-sm">
+                    <span class="material-symbols-outlined text-xl">info</span>
+                </div>
+                <div class="space-y-1">
+                    <h4 class="text-sm font-extrabold text-[#1A2421]">Panduan Manajemen Device Saya</h4>
+                    <p class="text-xs text-[#60706B] leading-relaxed">
+                        Klik pada kartu perangkat untuk membuka halaman detail, mengatur pemasangan ke unit Bed Dryer, melihat riwayat status koneksi 7 hari terakhir, serta menyesuaikan nilai <strong>Kompensasi</strong> sensor SPR maupun threshold sensor status SPHA.
+                    </p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <style>
@@ -159,7 +174,7 @@
         }
 
         .filter-btn.active {
-            background: linear-gradient(135deg, #355872 0%, #4a7a9e 100%);
+            background: linear-gradient(135deg, #1C6B98 0%, #13384F 100%);
             color: white;
         }
 
@@ -401,7 +416,7 @@
                             <span class="material-symbols-outlined text-xs">water_drop</span>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <p class="text-[10px] text-gray-400 font-medium">Kalibrasi Moisture</p>
+                            <p class="text-[10px] text-gray-400 font-medium">Kompensasi Moisture</p>
                             <p class="font-bold text-xs truncate ${moistureClass}">${escapeHtml(moistureText)}</p>
                         </div>
                     </div>
@@ -414,20 +429,20 @@
                 calibrationInfo = `
                 <div class="mt-3 pt-3 border-t border-gray-100 grid grid-cols-2 gap-2 text-xs">
                     <div class="flex items-center gap-2 bg-gray-50/80 p-2 rounded-xl border border-gray-100">
-                        <div class="w-6 h-6 bg-primary/10 text-primary rounded-lg flex items-center justify-center shrink-0">
+                        <div class="w-6 h-6 bg-[#FEF2E6] text-[#F08519] rounded-lg flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-xs">sync</span>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] text-gray-400 font-medium">Kalibrasi Agitator</p>
+                            <p class="text-[10px] text-gray-400 font-medium">Kompensasi Agitator</p>
                             <p class="font-bold text-gray-800 text-xs truncate">${escapeHtml(agitatorText)}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 bg-gray-50/80 p-2 rounded-xl border border-gray-100">
-                        <div class="w-6 h-6 bg-secondary/10 text-secondary rounded-lg flex items-center justify-center shrink-0">
+                        <div class="w-6 h-6 bg-[#EBF5FA] text-[#1C6B98] rounded-lg flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-xs">air</span>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-[10px] text-gray-400 font-medium">Kalibrasi Blower</p>
+                            <p class="text-[10px] text-gray-400 font-medium">Kompensasi Blower</p>
                             <p class="font-bold text-gray-800 text-xs truncate">${escapeHtml(blowerText)}</p>
                         </div>
                     </div>

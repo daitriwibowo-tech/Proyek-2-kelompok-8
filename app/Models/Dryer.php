@@ -19,6 +19,7 @@ class Dryer extends Model
     protected $fillable = [
         'bed_dryer_id',
         'target_moisture',
+        'initial_moisture_ar',
         'pic_start',
         'start_date',
         'start_time',
@@ -27,6 +28,7 @@ class Dryer extends Model
         'end_date',
         'end_time',
         'final_weight',
+        'final_moisture_ar',
         'pic_end',
         'model_id',
         'actual_duration',
@@ -37,9 +39,11 @@ class Dryer extends Model
 
     protected $casts = [
         'target_moisture' => 'decimal:2',
+        'initial_moisture_ar' => 'decimal:2',
         'initial_weight' => 'decimal:2',
         'grain_length' => 'decimal:4',
         'final_weight' => 'decimal:2',
+        'final_moisture_ar' => 'decimal:2',
         'actual_duration' => 'integer',
         'avg_estimated_duration' => 'integer',
         'start_date' => 'date',
@@ -129,6 +133,11 @@ class Dryer extends Model
     public function dryerDeviceTargetRequests(): HasMany
     {
         return $this->hasMany(DryerDeviceTargetRequest::class);
+    }
+
+    public function moistureCalibrations(): HasMany
+    {
+        return $this->hasMany(MoistureSensorCalibration::class, 'dryer_id');
     }
 
     public function hasAllTargetsConfirmed(): bool

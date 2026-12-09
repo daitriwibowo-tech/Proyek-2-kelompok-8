@@ -53,8 +53,10 @@ class AdminController extends Controller
             'broken' => $totalDevices > 0 ? round(($deviceStatusCounts['broken'] / $totalDevices) * 100) : 0,
         ];
         
-        // Active devices (online)
-        $activeDevices = IotPartner::where('status', 'online')->count();
+        // Active devices (online within last 10 seconds)
+        $activeDevices = IotPartner::whereNotNull('last_seen_at')
+            ->where('last_seen_at', '>=', now()->subSeconds(10))
+            ->count();
         
         // Installed devices
         $pairedDevices = DevicePairing::count();

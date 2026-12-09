@@ -16,8 +16,8 @@
             
             <div class="w-full sm:w-auto">
                 <a href="{{ route('iot.client.addresses.create') }}"
-                   class="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-primary to-dark text-white rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-95 font-medium text-xs sm:text-sm w-full sm:w-auto shadow-sm gap-1.5">
-                    <span class="material-symbols-outlined text-lg">add_circle</span>
+                   class="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-[#1C6B98] to-[#13384F] text-white rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-95 font-semibold text-xs sm:text-sm w-full sm:w-auto shadow-sm gap-1.5">
+                    <span class="material-symbols-outlined text-lg text-[#F6C430]">add_circle</span>
                     <span>Tambah Alamat Baru</span>
                 </a>
             </div>
@@ -82,12 +82,12 @@
                                         <div class="flex items-center gap-1.5 flex-wrap">
                                             <h3 class="font-bold text-gray-900 truncate text-sm sm:text-base max-w-[160px] sm:max-w-[220px]">{{ $address->label ?: 'Alamat' }}</h3>
                                             @if($address->is_default)
-                                                <span class="px-2 py-0.5 text-[10px] font-semibold bg-blue-100 text-blue-700 rounded-full">Default</span>
+                                                <span class="px-2.5 py-0.5 text-[10px] font-bold bg-[#FEF9E6] text-[#946E04] border border-[#F6C430]/50 rounded-full">Default</span>
                                             @endif
                                             @if($address->is_active)
-                                                <span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 text-emerald-700 rounded-full">Aktif</span>
+                                                <span class="px-2.5 py-0.5 text-[10px] font-bold bg-[#EDF6EC] text-[#214019] border border-[#46863C]/25 rounded-full">Aktif</span>
                                             @else
-                                                <span class="px-2 py-0.5 text-[10px] font-semibold bg-amber-100 text-amber-700 rounded-full">Nonaktif</span>
+                                                <span class="px-2.5 py-0.5 text-[10px] font-bold bg-[#FEF2E6] text-[#C86A0B] border border-[#F08519]/25 rounded-full">Nonaktif</span>
                                             @endif
                                         </div>
                                         <p class="text-[11px] text-gray-400 mt-0.5">ID: #{{ $address->id }}</p>

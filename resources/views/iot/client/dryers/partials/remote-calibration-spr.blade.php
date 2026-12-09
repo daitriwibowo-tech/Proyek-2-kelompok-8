@@ -20,10 +20,10 @@
 
         @keyframes sprPulseBorder {
             0%, 100% {
-                box-shadow: 0 0 0 0 rgba(53, 88, 114, 0.28), 0 8px 20px -6px rgba(53, 88, 114, 0.2);
+                box-shadow: 0 0 0 0 rgba(28, 107, 152, 0.28), 0 8px 20px -6px rgba(28, 107, 152, 0.2);
             }
             50% {
-                box-shadow: 0 0 0 5px rgba(53, 88, 114, 0.08), 0 12px 24px -6px rgba(53, 88, 114, 0.28);
+                box-shadow: 0 0 0 5px rgba(28, 107, 152, 0.08), 0 12px 24px -6px rgba(28, 107, 152, 0.28);
             }
         }
 

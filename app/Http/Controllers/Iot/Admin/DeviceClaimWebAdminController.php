@@ -33,8 +33,12 @@ class DeviceClaimWebAdminController extends Controller
      */
     public function getDevicesData()
     {
-        // Device yang online (status 'online') dan belum di claim atau sedang pending claim
-        $availableDevices = IotDevice::where('status', IotDevice::STATUS_ON)
+        $cutoff = \Carbon\Carbon::now()->subSeconds(10);
+
+        // Device yang benar-benar online (last_ping_at dalam 10 detik terakhir) dan belum di claim atau sedang pending claim
+        $availableDevices = IotDevice::where('status', '!=', IotDevice::STATUS_CLAIMED)
+            ->whereNotNull('last_ping_at')
+            ->where('last_ping_at', '>=', $cutoff)
             ->where(function($query) {
                 $query->whereDoesntHave('iotPartner')
                     ->orWhereHas('iotPartner', function($q) {

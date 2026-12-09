@@ -32,7 +32,7 @@
                 <p class="text-xs text-gray-500 dark:text-slate-400 font-mono">ID: #{{ $device->id }}</p>
             </div>
         </div>
-        @if($device->isOnline() || $device->status === 'online')
+        @if($device->isOnline())
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">Online</span>
         @elseif($device->status === 'claimed')
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300">Diklaim</span>

@@ -58,7 +58,7 @@
                         <i class="fas fa-chart-line text-gray-400 dark:text-slate-500"></i>
                     </div>
                     <div class="flex items-center">
-                        @if($iotDevice->isOnline() || $iotDevice->status === \App\Models\IotDevice::STATUS_ON)
+                        @if($iotDevice->isOnline())
                             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
                                 <i class="fas fa-circle text-[6px] mr-1 text-teal-400 animate-pulse"></i> Online
                             </span>

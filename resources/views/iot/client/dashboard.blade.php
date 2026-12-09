@@ -5,40 +5,52 @@
 
 @section('content')
 <div class="space-y-6">
+    @php
+        $heroBgPath = 'images/bgauthiot.jpg';
+        $hasHeroBg = file_exists(public_path($heroBgPath));
+    @endphp
     <!-- Welcome Banner Section -->
-    <div class="relative overflow-hidden bg-gradient-to-r from-primary to-[#254257] rounded-2xl shadow-md p-6 text-white border border-primary/20">
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#1C6B98] via-[#185C83] to-[#214019] rounded-3xl shadow-lg p-6 sm:p-8 text-white border border-white/10 {{ !$hasHeroBg ? 'pcb-pattern' : '' }}">
+        @if($hasHeroBg)
+            <img src="{{ asset($heroBgPath) }}" alt="Bed Dryer SRI PINTAR" class="absolute inset-0 w-full h-full object-cover object-center z-0">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#13384F]/88 via-[#185C83]/62 to-[#214019]/42 z-0"></div>
+        @endif
         <!-- Background decorative elements -->
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-secondary/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute right-1/3 top-0 w-32 h-32 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-[#F6C430]/15 rounded-full blur-3xl pointer-events-none z-0"></div>
+        <div class="absolute right-1/3 top-0 w-32 h-32 bg-[#46863C]/25 rounded-full blur-2xl pointer-events-none z-0"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="space-y-2">
-                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Datang, {{ Auth::user()->name }}! 👋</h2>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-[#FEF9E6] uppercase tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-[#F6C430] animate-pulse"></span>
+                    Portal Monitoring SRI PINTAR
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Selamat Datang, {{ Auth::user()->name }}!</h2>
                 <p class="text-white/80 text-xs sm:text-sm max-w-xl leading-relaxed">
-                    Kelola alat pengering gabah, pantau sesi pengeringan aktif, dan periksa kondisi perangkat IoT Anda secara konsisten.
+                    Kelola alat pengering gabah, pantau sesi pengeringan aktif secara real-time, dan periksa kondisi perangkat sensor SPR &amp; SPHA Anda.
                 </p>
             </div>
 
             <div class="flex items-center space-x-3 self-start md:self-auto">
-                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2 flex items-center space-x-3 text-xs sm:text-sm">
-                    <i class="far fa-calendar-alt text-secondary text-base"></i>
-                    <span class="font-medium">{{ now()->translatedFormat('l, d F Y') }}</span>
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 flex items-center space-x-3 text-xs sm:text-sm">
+                    <i class="far fa-calendar-alt text-[#F6C430] text-base"></i>
+                    <span class="font-semibold">{{ now()->translatedFormat('l, d F Y') }}</span>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Quick Navigation Hub (Modul Utama Client) -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-sm border border-[#E5E9E2] p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <div>
-                <h3 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <i class="fas fa-th-large text-primary text-sm sm:text-base"></i>
-                    <span>Modul Utama & Navigasi Cepat</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-[#1A2421] flex items-center gap-2">
+                    <i class="fas fa-th-large text-[#1C6B98] text-sm sm:text-base"></i>
+                    <span>Modul Utama &amp; Navigasi Cepat</span>
                 </h3>
-                <p class="text-xs text-gray-500 mt-0.5">Akses cepat ke pengelolaan mesin pengering dan modul sistem Anda</p>
+                <p class="text-xs text-[#60706B] mt-0.5">Akses cepat ke pengelolaan mesin pengering dan modul sistem Anda</p>
             </div>
-            <span class="hidden sm:inline-flex px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full border border-primary/20">
+            <span class="hidden sm:inline-flex px-3 py-1 bg-[#EBF5FA] text-[#1C6B98] text-xs font-bold rounded-full border border-[#1C6B98]/20">
                 Akses Klien
             </span>
         </div>
@@ -47,87 +59,87 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             <!-- 1. Pengeringan -->
             <a href="{{ route('iot.client.dryers.index') }}" 
-               class="group p-3.5 sm:p-4 bg-indigo-50/70 hover:bg-indigo-600 rounded-xl border border-indigo-100/80 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/20 block text-left">
+               class="group p-3.5 sm:p-4 bg-[#FEF2E6]/80 hover:bg-[#F08519] rounded-2xl border border-[#F08519]/25 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-[#F08519]/20 block text-left">
                 <div class="flex items-center justify-between mb-2 sm:mb-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-indigo-600 group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#F08519] group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
                         <i class="fas fa-temperature-high text-sm sm:text-base"></i>
                     </div>
-                    <span id="quickHubActiveCount" class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-indigo-200/80 text-indigo-900 group-hover:bg-white/20 group-hover:text-white transition-colors">
+                    <span id="quickHubActiveCount" class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#F08519]/15 text-[#C86A0B] group-hover:bg-white/20 group-hover:text-white transition-colors tabular-nums">
                         {{ $statistics['active_dryers'] ?? 0 }} Aktif
                     </span>
                 </div>
-                <h4 class="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-white transition-colors truncate">Pengeringan</h4>
-                <p class="text-[10px] sm:text-xs text-gray-500 group-hover:text-white/80 transition-colors truncate">Sesi Pengeringan</p>
+                <h4 class="font-bold text-xs sm:text-sm text-[#1A2421] group-hover:text-white transition-colors truncate">Pengeringan</h4>
+                <p class="text-[10px] sm:text-xs text-[#60706B] group-hover:text-white/80 transition-colors truncate">Sesi Pengeringan</p>
             </a>
 
             <!-- 2. Bed Dryer -->
             <a href="{{ route('iot.client.bed_dryers.index') }}" 
-               class="group p-3.5 sm:p-4 bg-sky-50/70 hover:bg-sky-600 rounded-xl border border-sky-100/80 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-sky-500/20 block text-left">
+               class="group p-3.5 sm:p-4 bg-[#EBF5FA]/80 hover:bg-[#1C6B98] rounded-2xl border border-[#1C6B98]/20 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-[#1C6B98]/20 block text-left">
                 <div class="flex items-center justify-between mb-2 sm:mb-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-sky-600 group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#1C6B98] group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
                         <i class="fas fa-wind text-sm sm:text-base"></i>
                     </div>
-                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-sky-200/80 text-sky-900 group-hover:bg-white/20 group-hover:text-white transition-colors">
+                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#1C6B98]/15 text-[#1C6B98] group-hover:bg-white/20 group-hover:text-white transition-colors tabular-nums">
                         {{ $statistics['bed_dryers'] ?? 0 }}
                     </span>
                 </div>
-                <h4 class="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-white transition-colors truncate">Bed Dryer</h4>
-                <p class="text-[10px] sm:text-xs text-gray-500 group-hover:text-white/80 transition-colors truncate">Mesin Pengering</p>
+                <h4 class="font-bold text-xs sm:text-sm text-[#1A2421] group-hover:text-white transition-colors truncate">Bed Dryer</h4>
+                <p class="text-[10px] sm:text-xs text-[#60706B] group-hover:text-white/80 transition-colors truncate">Mesin Pengering</p>
             </a>
 
             <!-- 3. Warehouse -->
             <a href="{{ route('iot.client.warehouses.index') }}" 
-               class="group p-3.5 sm:p-4 bg-blue-50/70 hover:bg-blue-600 rounded-xl border border-blue-100/80 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-500/20 block text-left">
+               class="group p-3.5 sm:p-4 bg-[#EDF6EC]/80 hover:bg-[#46863C] rounded-2xl border border-[#46863C]/20 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-[#46863C]/20 block text-left">
                 <div class="flex items-center justify-between mb-2 sm:mb-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-600 group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#46863C] group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
                         <i class="fas fa-warehouse text-sm sm:text-base"></i>
                     </div>
-                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-blue-200/80 text-blue-900 group-hover:bg-white/20 group-hover:text-white transition-colors">
+                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#46863C]/15 text-[#214019] group-hover:bg-white/20 group-hover:text-white transition-colors tabular-nums">
                         {{ $statistics['warehouses'] ?? 0 }}
                     </span>
                 </div>
-                <h4 class="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-white transition-colors truncate">Warehouse</h4>
-                <p class="text-[10px] sm:text-xs text-gray-500 group-hover:text-white/80 transition-colors truncate">Gudang Penyimpanan</p>
+                <h4 class="font-bold text-xs sm:text-sm text-[#1A2421] group-hover:text-white transition-colors truncate">Gudang</h4>
+                <p class="text-[10px] sm:text-xs text-[#60706B] group-hover:text-white/80 transition-colors truncate">Gudang Penyimpanan</p>
             </a>
 
             <!-- 4. Perangkat IoT -->
             <a href="{{ route('iot.client.devices.index') }}" 
-               class="group p-3.5 sm:p-4 bg-cyan-50/70 hover:bg-cyan-600 rounded-xl border border-cyan-100/80 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-500/20 block text-left">
+               class="group p-3.5 sm:p-4 bg-[#FEF9E6]/90 hover:bg-[#13384F] rounded-2xl border border-[#F6C430]/40 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-[#13384F]/20 block text-left">
                 <div class="flex items-center justify-between mb-2 sm:mb-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-cyan-600 group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#13384F] group-hover:bg-white/20 text-[#F6C430] rounded-xl flex items-center justify-center transition-colors shadow-sm">
                         <i class="fas fa-microchip text-sm sm:text-base"></i>
                     </div>
-                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-cyan-200/80 text-cyan-900 group-hover:bg-white/20 group-hover:text-white transition-colors">
+                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#F6C430]/30 text-[#7A5E06] group-hover:bg-white/20 group-hover:text-white transition-colors tabular-nums">
                         {{ $statistics['total_devices'] ?? 0 }}
                     </span>
                 </div>
-                <h4 class="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-white transition-colors truncate">Perangkat IoT</h4>
-                <p class="text-[10px] sm:text-xs text-gray-500 group-hover:text-white/80 transition-colors truncate">Unit Sensor & Controller</p>
+                <h4 class="font-bold text-xs sm:text-sm text-[#1A2421] group-hover:text-white transition-colors truncate">Device Saya</h4>
+                <p class="text-[10px] sm:text-xs text-[#60706B] group-hover:text-white/80 transition-colors truncate">Unit Sensor SPR &amp; SPHA</p>
             </a>
 
             <!-- 5. Pairing Device -->
             <a href="{{ route('iot.client.device_pairings.index') }}" 
-               class="group p-3.5 sm:p-4 bg-violet-50/70 hover:bg-violet-600 rounded-xl border border-violet-100/80 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/20 block text-left">
+               class="group p-3.5 sm:p-4 bg-[#F4F6F1] hover:bg-[#155275] rounded-2xl border border-[#E5E9E2] transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-[#155275]/20 block text-left">
                 <div class="flex items-center justify-between mb-2 sm:mb-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-violet-600 group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#155275] group-hover:bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
                         <i class="fas fa-link text-sm sm:text-base"></i>
                     </div>
-                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-violet-200/80 text-violet-900 group-hover:bg-white/20 group-hover:text-white transition-colors">
+                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#1C6B98]/15 text-[#1C6B98] group-hover:bg-white/20 group-hover:text-white transition-colors">
                         Pairing
                     </span>
                 </div>
-                <h4 class="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-white transition-colors truncate">Pairing Perangkat</h4>
-                <p class="text-[10px] sm:text-xs text-gray-500 group-hover:text-white/80 transition-colors truncate">Hubungkan Mesin</p>
+                <h4 class="font-bold text-xs sm:text-sm text-[#1A2421] group-hover:text-white transition-colors truncate">Pairing Perangkat</h4>
+                <p class="text-[10px] sm:text-xs text-[#60706B] group-hover:text-white/80 transition-colors truncate">Hubungkan Mesin</p>
             </a>
 
             <!-- 6. Mulai Pengeringan Baru -->
             <a href="{{ route('iot.client.dryers.create') }}" 
-               class="group p-3.5 sm:p-4 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 rounded-xl border border-emerald-400/40 text-white transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/30 block text-left">
+               class="group p-3.5 sm:p-4 bg-gradient-to-br from-[#46863C] to-[#214019] hover:from-[#3B7332] hover:to-[#183012] rounded-2xl border border-[#46863C]/40 text-white transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-[#46863C]/30 block text-left">
                 <div class="flex items-center justify-between mb-2 sm:mb-3">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-white/20 text-white rounded-xl flex items-center justify-center transition-colors shadow-sm">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 bg-white/15 text-[#F6C430] rounded-xl flex items-center justify-center transition-colors shadow-sm">
                         <i class="fas fa-play text-sm sm:text-base"></i>
                     </div>
-                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-white/20 text-white transition-colors">
+                    <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#F6C430]/20 text-[#FEF9E6] transition-colors">
                         <i class="fas fa-plus text-[10px]"></i> Baru
                     </span>
                 </div>
@@ -140,66 +152,66 @@
     <!-- Main Stats Cards Row -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <!-- Active Dryers -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-2 sm:mb-3">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-indigo-50 rounded-xl flex items-center justify-center">
-                    <i class="fas fa-fire text-indigo-600 text-lg sm:text-xl"></i>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-[#FEF2E6] rounded-xl flex items-center justify-center">
+                    <i class="fas fa-fire text-[#F08519] text-lg sm:text-xl"></i>
                 </div>
-                <span class="text-[10px] sm:text-xs text-indigo-700 bg-indigo-50 px-2 py-1 rounded-full font-semibold border border-indigo-100">Proses</span>
+                <span class="text-[10px] sm:text-xs text-[#C86A0B] bg-[#FEF2E6] px-2.5 py-1 rounded-full font-bold border border-[#F08519]/20">Proses</span>
             </div>
             <div>
-                <p id="statActiveDryers" class="text-2xl sm:text-3xl font-extrabold text-gray-900">{{ number_format($statistics['active_dryers'] ?? 0) }}</p>
+                <p id="statActiveDryers" class="text-2xl sm:text-3xl font-extrabold text-[#1A2421] tabular-nums">{{ number_format($statistics['active_dryers'] ?? 0) }}</p>
                 <p class="text-xs sm:text-sm font-semibold text-gray-700 mt-1">Pengeringan Aktif</p>
-                <p class="text-[11px] text-gray-400 hidden sm:block">Sedang beroperasi</p>
+                <p class="text-[11px] text-[#60706B] hidden sm:block">Sedang beroperasi</p>
             </div>
         </div>
 
         <!-- Completed This Month -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-2 sm:mb-3">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
-                    <i class="fas fa-check-circle text-emerald-600 text-lg sm:text-xl"></i>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-[#EDF6EC] rounded-xl flex items-center justify-center">
+                    <i class="fas fa-check-circle text-[#46863C] text-lg sm:text-xl"></i>
                 </div>
-                <span class="text-[10px] sm:text-xs text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full font-semibold border border-emerald-100">Bulan Ini</span>
+                <span class="text-[10px] sm:text-xs text-[#214019] bg-[#EDF6EC] px-2.5 py-1 rounded-full font-bold border border-[#46863C]/20">Bulan Ini</span>
             </div>
             <div>
-                <p id="statCompletedDryers" class="text-2xl sm:text-3xl font-extrabold text-gray-900">{{ number_format($statistics['completed_dryers'] ?? 0) }}</p>
+                <p id="statCompletedDryers" class="text-2xl sm:text-3xl font-extrabold text-[#1A2421] tabular-nums">{{ number_format($statistics['completed_dryers'] ?? 0) }}</p>
                 <p class="text-xs sm:text-sm font-semibold text-gray-700 mt-1">Pengeringan Selesai</p>
-                <p class="text-[11px] text-gray-400 hidden sm:block">Total batch selesai</p>
+                <p class="text-[11px] text-[#60706B] hidden sm:block">Total batch selesai</p>
             </div>
         </div>
 
         <!-- Bed Dryer & Warehouse -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-2 sm:mb-3">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-sky-50 rounded-xl flex items-center justify-center">
-                    <i class="fas fa-industry text-sky-600 text-lg sm:text-xl"></i>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-[#EBF5FA] rounded-xl flex items-center justify-center">
+                    <i class="fas fa-industry text-[#1C6B98] text-lg sm:text-xl"></i>
                 </div>
-                <span class="text-[10px] sm:text-xs text-sky-700 bg-sky-50 px-2 py-1 rounded-full font-semibold border border-sky-100">Mesin</span>
+                <span class="text-[10px] sm:text-xs text-[#1C6B98] bg-[#EBF5FA] px-2.5 py-1 rounded-full font-bold border border-[#1C6B98]/20">Mesin</span>
             </div>
             <div>
-                <p class="text-2xl sm:text-3xl font-extrabold text-gray-900">{{ number_format($statistics['bed_dryers'] ?? 0) }}</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-[#1A2421] tabular-nums">{{ number_format($statistics['bed_dryers'] ?? 0) }}</p>
                 <p class="text-xs sm:text-sm font-semibold text-gray-700 mt-1">Bed Dryer Aktif</p>
-                <p class="text-[11px] text-gray-400 hidden sm:block">Di {{ $statistics['warehouses'] ?? 0 }} Warehouse</p>
+                <p class="text-[11px] text-[#60706B] hidden sm:block">Di {{ $statistics['warehouses'] ?? 0 }} Gudang</p>
             </div>
         </div>
 
         <!-- Offline Devices on Active Drying -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-2 sm:mb-3">
-                <div id="statOfflineBoxIcon" class="w-10 h-10 sm:w-12 sm:h-12 {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'bg-rose-50' : 'bg-emerald-50' }} rounded-xl flex items-center justify-center">
-                    <i id="statOfflineIcon" class="fas {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'fa-wifi-slash text-rose-600' : 'fa-wifi text-emerald-600' }} text-lg sm:text-xl"></i>
+                <div id="statOfflineBoxIcon" class="w-10 h-10 sm:w-12 sm:h-12 {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'bg-rose-50' : 'bg-[#EDF6EC]' }} rounded-xl flex items-center justify-center">
+                    <i id="statOfflineIcon" class="fas {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'fa-wifi-slash text-rose-600' : 'fa-wifi text-[#46863C]' }} text-lg sm:text-xl"></i>
                 </div>
-                <span id="statOfflineBadge" class="text-[10px] sm:text-xs {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200' }} px-2 py-1 rounded-full font-semibold border">
+                <span id="statOfflineBadge" class="text-[10px] sm:text-xs {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-[#214019] bg-[#EDF6EC] border-[#46863C]/20' }} px-2.5 py-1 rounded-full font-bold border">
                     {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'Peringatan' : 'Normal' }}
                 </span>
             </div>
             <div>
-                <p id="statOfflineActiveDevices" class="text-2xl sm:text-3xl font-extrabold {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'text-rose-600' : 'text-gray-900' }}">
+                <p id="statOfflineActiveDevices" class="text-2xl sm:text-3xl font-extrabold tabular-nums {{ ($statistics['offline_active_devices'] ?? 0) > 0 ? 'text-rose-600' : 'text-[#1A2421]' }}">
                     {{ number_format($statistics['offline_active_devices'] ?? 0) }}
                 </p>
                 <p class="text-xs sm:text-sm font-semibold text-gray-700 mt-1">Device Offline (Pengeringan)</p>
-                <p class="text-[11px] text-gray-400 hidden sm:block">Perangkat pengeringan mati</p>
+                <p class="text-[11px] text-[#60706B] hidden sm:block">Perangkat pengeringan mati</p>
             </div>
         </div>
     </div>
@@ -373,11 +385,11 @@
             </div>
             <div class="flex items-center gap-4 text-xs font-semibold">
                 <div class="flex items-center gap-1.5">
-                    <div class="w-3 h-3 rounded-full bg-primary"></div>
+                    <div class="w-3 h-3 rounded-full bg-[#1C6B98]"></div>
                     <span class="text-gray-600">Batch Selesai</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <div class="w-3 h-3 rounded-full bg-[#FFB347]"></div>
+                    <div class="w-3 h-3 rounded-full bg-[#F08519]"></div>
                     <span class="text-gray-600">Rata-rata Kadar Air (%)</span>
                 </div>
             </div>
@@ -406,7 +418,7 @@
                             </span>
                         </div>
                         <p class="text-xs sm:text-sm text-gray-700 leading-relaxed mb-4">
-                            Mesin pengering berikut sedang beroperasi tetapi perangkat IoT pendukungnya terputus/offline (tidak mengirim sinyal > 5 menit). Segera periksa koneksi daya atau jaringan pada alat tersebut agar pembacaan sensor dan kontrol motor tetap akurat.
+                            Mesin pengering berikut sedang beroperasi tetapi perangkat IoT pendukungnya terputus/offline (tidak mengirim sinyal &gt; 5 menit). Segera periksa koneksi daya atau jaringan pada alat tersebut agar pembacaan sensor dan pemantauan status motor tetap akurat.
                         </p>
 
                         <!-- List of Offline Devices on Active Dryers -->
@@ -440,17 +452,17 @@
             </div>
         @else
             <!-- ALL DEVICES ONLINE BANNER -->
-            <div class="bg-emerald-50 rounded-2xl p-4 sm:p-5 border border-emerald-200 flex items-center justify-between gap-4">
+            <div class="bg-[#EDF6EC] rounded-2xl p-4 sm:p-5 border border-[#46863C]/25 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 bg-emerald-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <div class="w-10 h-10 bg-[#46863C] text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                         <i class="fas fa-shield-check text-lg"></i>
                     </div>
                     <div>
-                        <h4 class="font-bold text-sm text-emerald-900">Seluruh Perangkat IoT Pengeringan Berjalan Normal</h4>
-                        <p class="text-xs text-emerald-700 mt-0.5">Semua sensor dan controller pada bed dryer aktif terhubung secara stabil.</p>
+                        <h4 class="font-bold text-sm text-[#214019]">Seluruh Perangkat IoT Pengeringan Berjalan Normal</h4>
+                        <p class="text-xs text-[#46863C] mt-0.5">Semua sensor SPR dan SPHA pada bed dryer aktif terhubung secara stabil.</p>
                     </div>
                 </div>
-                <span class="hidden sm:inline-flex px-3 py-1 bg-emerald-200/80 text-emerald-900 text-xs font-semibold rounded-full">
+                <span class="hidden sm:inline-flex px-3 py-1 bg-[#46863C]/15 text-[#214019] text-xs font-bold rounded-full">
                     Sistem Stabil
                 </span>
             </div>
@@ -557,6 +569,21 @@
             @endif
         </div>
     </div>
+
+    <!-- Panduan Dashboard Operasional -->
+    <div class="bg-[#EBF5FA]/70 border border-[#1C6B98]/20 rounded-3xl p-5 sm:p-6">
+        <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#1C6B98] text-[#F6C430] flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fas fa-circle-info"></i>
+            </div>
+            <div class="space-y-1">
+                <h4 class="text-sm font-extrabold text-[#1A2421]">Panduan Dashboard Operasional</h4>
+                <p class="text-xs text-[#60706B] leading-relaxed">
+                    Pantau sesi pengeringan aktif secara langsung dari kartu ringkasan di atas. Gunakan menu <strong>Bed Dryer</strong> untuk mengatur pasangan sensor <strong>SPR</strong> &amp; <strong>SPHA</strong>, dan menu <strong>Device Saya</strong> untuk memeriksa status koneksi maupun kompensasi kadar air.
+                </p>
+            </div>
+        </div>
+    </div>
 </div>
 
 @push('scripts')
@@ -577,16 +604,16 @@
                             {
                                 label: 'Pengeringan Selesai',
                                 data: dailyDryersData.map(item => item.count),
-                                backgroundColor: '#355872',
+                                backgroundColor: '#1C6B98',
                                 borderRadius: 6,
                                 yAxisID: 'y'
                             },
                             {
-                                label: 'Rata-rata Kelembaban (%)',
+                                label: 'Rata-rata Kadar Air (%)',
                                 data: dailyMoistureData.map(item => item.moisture),
                                 type: 'line',
-                                borderColor: '#FFB347',
-                                backgroundColor: 'rgba(255, 179, 71, 0.15)',
+                                borderColor: '#F08519',
+                                backgroundColor: 'rgba(240, 133, 25, 0.14)',
                                 borderWidth: 2.5,
                                 fill: true,
                                 tension: 0.4,
@@ -866,7 +893,7 @@
                                             </span>
                                         </div>
                                         <p class="text-xs sm:text-sm text-gray-700 leading-relaxed mb-4">
-                                            Mesin pengering berikut sedang beroperasi tetapi perangkat IoT pendukungnya terputus/offline (tidak mengirim sinyal > 5 menit). Segera periksa koneksi daya atau jaringan pada alat tersebut agar pembacaan sensor dan kontrol motor tetap akurat.
+                                            Mesin pengering berikut sedang beroperasi tetapi perangkat IoT pendukungnya terputus/offline (tidak mengirim sinyal > 5 menit). Segera periksa koneksi daya atau jaringan pada alat tersebut agar pembacaan sensor dan pemantauan status motor tetap akurat.
                                         </p>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                             ${offlineListHtml}
@@ -877,17 +904,17 @@
                         `;
                     } else {
                         warningContainer.innerHTML = `
-                            <div class="bg-emerald-50 rounded-2xl p-4 sm:p-5 border border-emerald-200 flex items-center justify-between gap-4">
+                            <div class="bg-[#EDF6EC] rounded-2xl p-4 sm:p-5 border border-[#46863C]/25 flex items-center justify-between gap-4">
                                 <div class="flex items-center gap-3.5">
-                                    <div class="w-10 h-10 bg-emerald-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <div class="w-10 h-10 bg-[#46863C] text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                                         <i class="fas fa-shield-check text-lg"></i>
                                     </div>
                                     <div>
-                                        <h4 class="font-bold text-sm text-emerald-900">Seluruh Perangkat IoT Pengeringan Berjalan Normal</h4>
-                                        <p class="text-xs text-emerald-700 mt-0.5">Semua sensor dan controller pada bed dryer aktif terhubung secara stabil.</p>
+                                        <h4 class="font-bold text-sm text-[#214019]">Seluruh Perangkat IoT Pengeringan Berjalan Normal</h4>
+                                        <p class="text-xs text-[#46863C] mt-0.5">Semua sensor SPR dan SPHA pada bed dryer aktif terhubung secara stabil.</p>
                                     </div>
                                 </div>
-                                <span class="hidden sm:inline-flex px-3 py-1 bg-emerald-200/80 text-emerald-900 text-xs font-semibold rounded-full">
+                                <span class="hidden sm:inline-flex px-3 py-1 bg-[#46863C]/15 text-[#214019] text-xs font-bold rounded-full">
                                     Sistem Stabil
                                 </span>
                             </div>

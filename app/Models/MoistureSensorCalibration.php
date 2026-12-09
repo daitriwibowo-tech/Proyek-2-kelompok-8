@@ -9,18 +9,43 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class MoistureSensorCalibration extends Model
 {
+    public const MODE_OFFSET = 'offset';
+    public const MODE_TWO_POINT = 'two_point';
+
+    public const PHASE_DEFAULT = 'default';
+    public const PHASE_PRE_DRYING = 'pre_drying';
+    public const PHASE_POST_DRYING = 'post_drying';
+    public const PHASE_MANUAL = 'manual';
+
     protected $table = 'moisture_sensor_calibrations';
 
     protected $fillable = [
         'user_id',
         'iot_partner_id',
+        'dryer_id',
+        'calibration_mode',
+        'calibration_phase',
+        'wet_adc',
+        'wet_moisture_ar',
+        'dry_adc',
+        'dry_moisture_ar',
+        'slope_m',
+        'intercept_c',
+        'used_default_dry_point',
         'calibration_offset',
-        'is_success'
+        'is_success',
     ];
 
     protected $casts = [
+        'wet_adc' => 'decimal:2',
+        'wet_moisture_ar' => 'decimal:2',
+        'dry_adc' => 'decimal:2',
+        'dry_moisture_ar' => 'decimal:2',
+        'slope_m' => 'decimal:8',
+        'intercept_c' => 'decimal:4',
+        'used_default_dry_point' => 'boolean',
         'calibration_offset' => 'decimal:2',
-        'is_success' => 'boolean'
+        'is_success' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -31,6 +56,11 @@ class MoistureSensorCalibration extends Model
     public function iotPartner(): BelongsTo
     {
         return $this->belongsTo(IotPartner::class, 'iot_partner_id');
+    }
+
+    public function dryer(): BelongsTo
+    {
+        return $this->belongsTo(Dryer::class, 'dryer_id');
     }
 
     public function calibrationRequests(): HasMany

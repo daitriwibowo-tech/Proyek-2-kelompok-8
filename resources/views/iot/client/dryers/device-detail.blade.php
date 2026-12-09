@@ -151,13 +151,13 @@
         </div>
 
         <!-- Info Note Banner -->
-        <div class="bg-gradient-to-r from-blue-50/90 to-indigo-50/40 border border-blue-100 p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 shadow-sm">
-            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+        <div class="bg-[#EBF5FA]/80 border border-[#1C6B98]/20 p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-[#1C6B98] text-[#F6C430] flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-xl">info</span>
             </div>
             <div class="space-y-1">
-                <h4 class="text-xs sm:text-sm font-bold text-blue-900">Informasi Pembacaan Data Sensor</h4>
-                <p class="text-xs text-blue-700 leading-relaxed">
+                <h4 class="text-xs sm:text-sm font-bold text-[#1A2421]">Informasi Pembacaan Data Sensor</h4>
+                <p class="text-xs text-[#60706B] leading-relaxed">
                     Kartu statistik di atas menampilkan <strong>data TERAKHIR</strong> langsung dari sensor.
                     Tabel riwayat menampilkan history telemetry per 5 detik selama proses pengeringan yang diperbarui secara <strong>otomatis via WebSocket</strong>.
                 </p>

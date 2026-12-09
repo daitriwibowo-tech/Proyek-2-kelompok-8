@@ -93,8 +93,8 @@
             
             <div class="w-full sm:w-auto">
                 <a href="{{ route('iot.client.warehouses.create') }}"
-                   class="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-primary to-dark text-white rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-95 font-medium text-xs sm:text-sm w-full sm:w-auto shadow-sm gap-1.5">
-                    <span class="material-symbols-outlined text-lg">add_circle</span>
+                   class="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-[#1C6B98] to-[#13384F] text-white rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-95 font-semibold text-xs sm:text-sm w-full sm:w-auto shadow-sm gap-1.5">
+                    <span class="material-symbols-outlined text-lg text-[#F6C430]">add_circle</span>
                     <span>Tambah Gudang Baru</span>
                 </a>
             </div>

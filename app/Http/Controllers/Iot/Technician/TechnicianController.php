@@ -18,7 +18,9 @@ class TechnicianController extends Controller
         $totalDevices = IotDevice::count();
         $brokenDevicesCount = IotDevice::where('status', 'broken')->count();
         $normalDevicesCount = IotDevice::where('status', 'normal')->count();
-        $activeDevicesCount = IotPartner::where('status', 'online')->count();
+        $activeDevicesCount = IotPartner::whereNotNull('last_seen_at')
+            ->where('last_seen_at', '>=', now()->subSeconds(10))
+            ->count();
         
         // Calibration requests count
         $pendingCalibrationsCount = MoistureCalibrationRequest::whereIn('status', ['pending', 'sent'])->count();

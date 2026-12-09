@@ -8,78 +8,78 @@
     <!-- Header Section with Stats (3 Cards: Total Alat IoT, SPR, SPHA) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <!-- Card 1: Total Perangkat IoT -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-gray-100/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-blue-500/5 dark:bg-blue-500/10 rounded-full blur-xl group-hover:bg-blue-500/10 transition-all"></div>
+        <div class="bg-white dark:bg-[#152533] rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] dark:border-[#243B4D] shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-[#1C6B98]/10 rounded-full blur-xl"></div>
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-400 mb-0.5">Total Perangkat IoT</p>
-                    <h3 class="text-2xl font-bold text-blue-700 dark:text-blue-400" id="stat-total">{{ $stats['total'] }}</h3>
+                    <h3 class="text-2xl font-bold text-[#1C6B98] dark:text-[#9CD5FF] tabular-nums" id="stat-total">{{ $stats['total'] }}</h3>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-[#EBF5FA] dark:bg-[#1C6B98]/25 text-[#1C6B98] dark:text-[#9CD5FF] flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
                     <i class="fas fa-microchip"></i>
                 </div>
             </div>
-            <div class="flex items-center gap-1 pt-2 border-t border-gray-100 dark:border-slate-700/60 text-xs text-gray-500 dark:text-slate-400 font-medium">
-                <i class="fas fa-cubes text-[10px] text-blue-500"></i> Total perangkat terdaftar
+            <div class="flex items-center gap-1 pt-2 border-t border-gray-100 dark:border-[#243B4D] text-xs text-gray-500 dark:text-slate-400 font-medium">
+                <i class="fas fa-cubes text-[10px] text-[#1C6B98]"></i> Total perangkat terdaftar
             </div>
         </div>
 
         <!-- Card 2: SPR (Dengan Isian Online & Offline) -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-gray-100/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-purple-500/5 dark:bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/10 transition-all"></div>
+        <div class="bg-white dark:bg-[#152533] rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] dark:border-[#243B4D] shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-[#46863C]/10 rounded-full blur-xl"></div>
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-400 mb-0.5">Perangkat SPR</p>
-                    <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-400" id="stat-spr-total">{{ $stats['spr_total'] }}</h3>
+                    <h3 class="text-2xl font-bold text-[#46863C] dark:text-emerald-400 tabular-nums" id="stat-spr-total">{{ $stats['spr_total'] }}</h3>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-[#EDF6EC] dark:bg-[#46863C]/25 text-[#46863C] dark:text-emerald-400 flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
                     <i class="fas fa-pen-fancy"></i>
                 </div>
             </div>
-            <div class="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-slate-700/60 text-xs">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium">
-                    <i class="fas fa-wifi text-[9px] mr-1"></i> <strong id="stat-spr-online" class="mr-1">{{ $stats['spr_online'] }}</strong> Online
+            <div class="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-[#243B4D] text-xs">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#EDF6EC] dark:bg-emerald-950/60 text-[#46863C] dark:text-emerald-300 font-medium">
+                    <i class="fas fa-wifi text-[9px] mr-1"></i> <strong id="stat-spr-online" class="mr-1 tabular-nums">{{ $stats['spr_online'] }}</strong> Online
                 </span>
                 <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 font-medium">
-                    <i class="fas fa-power-off text-[9px] mr-1"></i> <strong id="stat-spr-offline" class="mr-1">{{ $stats['spr_offline'] }}</strong> Offline
+                    <i class="fas fa-power-off text-[9px] mr-1"></i> <strong id="stat-spr-offline" class="mr-1 tabular-nums">{{ $stats['spr_offline'] }}</strong> Offline
                 </span>
             </div>
         </div>
 
         <!-- Card 3: SPHA (Dengan Isian Online & Offline) -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-gray-100/80 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-orange-500/5 dark:bg-orange-500/10 rounded-full blur-xl group-hover:bg-orange-500/10 transition-all"></div>
+        <div class="bg-white dark:bg-[#152533] rounded-2xl p-4 sm:p-5 border border-[#E5E9E2] dark:border-[#243B4D] shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-[#F08519]/10 rounded-full blur-xl"></div>
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-400 mb-0.5">Perangkat SPHA</p>
-                    <h3 class="text-2xl font-bold text-orange-700 dark:text-orange-400" id="stat-spha-total">{{ $stats['spha_total'] }}</h3>
+                    <h3 class="text-2xl font-bold text-[#F08519] tabular-nums" id="stat-spha-total">{{ $stats['spha_total'] }}</h3>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-[#FEF2E6] dark:bg-[#F08519]/20 text-[#F08519] flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform shrink-0">
                     <i class="fas fa-fire"></i>
                 </div>
             </div>
-            <div class="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-slate-700/60 text-xs">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium">
-                    <i class="fas fa-wifi text-[9px] mr-1"></i> <strong id="stat-spha-online" class="mr-1">{{ $stats['spha_online'] }}</strong> Online
+            <div class="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-[#243B4D] text-xs">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#EDF6EC] dark:bg-emerald-950/60 text-[#46863C] dark:text-emerald-300 font-medium">
+                    <i class="fas fa-wifi text-[9px] mr-1"></i> <strong id="stat-spha-online" class="mr-1 tabular-nums">{{ $stats['spha_online'] }}</strong> Online
                 </span>
                 <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 font-medium">
-                    <i class="fas fa-power-off text-[9px] mr-1"></i> <strong id="stat-spha-offline" class="mr-1">{{ $stats['spha_offline'] }}</strong> Offline
+                    <i class="fas fa-power-off text-[9px] mr-1"></i> <strong id="stat-spha-offline" class="mr-1 tabular-nums">{{ $stats['spha_offline'] }}</strong> Offline
                 </span>
             </div>
         </div>
     </div>
 
     <!-- Main Content Card -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/60 overflow-hidden">
+    <div class="bg-white dark:bg-[#152533] rounded-2xl shadow-sm border border-[#E5E9E2] dark:border-[#243B4D] overflow-hidden">
         <!-- Card Header with Actions -->
-        <div class="px-6 py-5 border-b border-gray-100 dark:border-slate-700/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-slate-50/50 via-white to-white dark:from-slate-800/80 dark:via-slate-800 dark:to-slate-800">
+        <div class="px-6 py-5 border-b border-gray-100 dark:border-[#243B4D] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-[#F8F9F4] via-white to-white dark:from-[#1B3042]/70 dark:via-[#152533] dark:to-[#152533]">
             <div>
                 <h2 class="text-lg font-semibold text-gray-800 dark:text-slate-100">Daftar Perangkat IoT</h2>
                 <p class="text-sm text-gray-500 dark:text-slate-400 mt-0.5">Kelola semua perangkat IoT yang belum diklaim</p>
             </div>
             <a href="{{ route('iot.admin.iot_devices.create') }}"
-               class="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-primary to-dark dark:from-indigo-600 dark:to-indigo-800 text-white rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-105">
-                <i class="fas fa-plus mr-2"></i>
+               class="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-[#1C6B98] to-[#13384F] text-white rounded-xl hover:shadow-lg transition-all duration-200 transform hover:scale-105 text-sm font-semibold">
+                <i class="fas fa-plus mr-2 text-[#F6C430]"></i>
                 <span>Tambah Perangkat Baru</span>
             </a>
         </div>

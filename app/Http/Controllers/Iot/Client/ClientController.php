@@ -171,9 +171,9 @@ class ClientController extends Controller
                 foreach ($dryer->bedDryer->pairedDevices as $pd) {
                     $partner = $pd->iotPartner;
                     if ($partner && $partner->iotDevice) {
-                        $isOnline = $partner->last_seen_at && $partner->last_seen_at >= Carbon::now()->subMinutes(5);
+                        $isOnline = $partner->isOnline(300);
                         $deviceName = $partner->iotDevice->device_name ?? ('Device #' . $partner->id);
-                        $typeName = $partner->iotDevice->iotType->type_name ?? 'IoT Device';
+                        $typeName = $partner->iotDevice->iotType->name ?? 'IoT Device';
                         $lastSeenAgo = $partner->last_seen_at ? $partner->last_seen_at->diffForHumans() : 'Belum pernah online';
 
                         $deviceItem = [

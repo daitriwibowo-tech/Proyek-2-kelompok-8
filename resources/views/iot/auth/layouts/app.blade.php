@@ -43,24 +43,34 @@
                     },
                     colors: {
                         primary: {
-                            DEFAULT: '#355872',
-                            50: '#f0f6fa',
-                            100: '#dcebf5',
-                            200: '#bcd8ec',
-                            300: '#9cd5ff',
-                            400: '#589ac7',
-                            500: '#355872',
-                            600: '#27445a',
-                            700: '#1d3345',
-                            800: '#162735',
-                            900: '#101c27',
+                            DEFAULT: '#1C6B98',
+                            50: '#EBF5FA',
+                            100: '#D4EAF6',
+                            200: '#A9D5EC',
+                            300: '#72B9DE',
+                            400: '#3D96C4',
+                            500: '#1C6B98',
+                            600: '#155275',
+                            700: '#11425E',
+                            800: '#0D3349',
+                            900: '#0A2535',
+                        },
+                        paddy: {
+                            DEFAULT: '#46863C',
+                            soft: '#EDF6EC',
+                            forest: '#214019',
+                        },
+                        gold: {
+                            DEFAULT: '#F6C430',
+                            soft: '#FEF9E6',
                         },
                         accent: {
-                            DEFAULT: '#FFB347',
-                            hover: '#f5a22d',
+                            DEFAULT: '#F08519',
+                            hover: '#D97310',
+                            soft: '#FEF2E6',
                         },
-                        darkAccent: '#2C3E50',
-                        cream: '#F7F8F0',
+                        darkAccent: '#214019',
+                        cream: '#F8F9F4',
                     }
                 }
             }
@@ -70,84 +80,115 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #F7F8F0;
+            background-color: #F8F9F4;
         }
-        .auth-bg-pattern {
-            background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
-            background-size: 24px 24px;
+        .pcb-pattern {
+            position: relative;
+        }
+        .pcb-pattern::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle at 18px 18px, rgba(246, 196, 48, 0.22) 2px, transparent 2.5px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 36px 36px, 36px 36px, 36px 36px;
+            border-radius: inherit;
+            z-index: 0;
         }
         .glass-badge {
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.13);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.22);
         }
     </style>
 </head>
-<body class="font-sans antialiased text-gray-800 selection:bg-primary-300 selection:text-primary-900">
+<body class="font-sans antialiased text-[#1A2421] selection:bg-[#1C6B98]/20 selection:text-[#1C6B98]">
 
-    <div class="min-h-screen flex flex-col lg:flex-row bg-[#F7F8F0]">
+    <div class="min-h-screen flex flex-col lg:flex-row bg-[#F8F9F4]">
         
         <!-- Left Side: Branding & Features Showcase (Visible on Large Screens) -->
-        <div class="hidden lg:flex lg:w-5/12 xl:w-1/2 bg-gradient-to-br from-primary-700 via-primary-500 to-primary-800 text-white relative overflow-hidden p-12 flex-col justify-between auth-bg-pattern shadow-2xl">
+        <div class="hidden lg:flex lg:w-5/12 xl:w-1/2 bg-gradient-to-br from-[#1C6B98] via-[#17577B] to-[#214019] text-white relative overflow-hidden p-12 flex-col justify-between shadow-2xl {{ !$hasBgImage ? 'pcb-pattern' : '' }}">
             
             @if($hasBgImage)
-                <!-- Custom Background Image with Gradient Overlay -->
-                <div class="absolute inset-0 bg-cover bg-center z-0" style="background-image: url('{{ asset($bgImagePath) }}');"></div>
-                <div class="absolute inset-0 bg-gradient-to-br from-primary-900/90 via-primary-800/85 to-primary-900/90 z-0"></div>
+                <!-- Custom Background Image with SRI PINTAR Gradient Overlay -->
+                <img src="{{ asset($bgImagePath) }}" alt="Bed Dryer SRI PINTAR" class="absolute inset-0 w-full h-full object-cover object-center z-0">
+                <div class="absolute inset-0 bg-gradient-to-br from-[#13384F]/78 via-[#17577B]/55 to-[#214019]/68 z-0"></div>
             @endif
 
             <!-- Decorative Glow Elements -->
-            <div class="absolute -top-24 -left-24 w-96 h-96 bg-primary-300/20 rounded-full blur-3xl pointer-events-none z-0"></div>
-            <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-accent/20 rounded-full blur-3xl pointer-events-none z-0"></div>
+            <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#F6C430]/15 rounded-full blur-3xl pointer-events-none z-0"></div>
+            <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-[#46863C]/25 rounded-full blur-3xl pointer-events-none z-0"></div>
             
             <!-- Top Branding Header -->
             <div class="relative z-10">
-                <a href="{{ url('/') }}" class="inline-flex items-center gap-3 group">
-                    <div class="w-12 h-12 rounded-2xl bg-white/15 glass-badge flex items-center justify-center p-2 shadow-lg group-hover:scale-105 transition-transform duration-300 overflow-hidden">
+                <a href="{{ url('/') }}" class="inline-flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 rounded-2xl bg-white/95 border border-white/40 flex items-center justify-center p-1.5 shadow-lg group-hover:scale-105 transition-transform duration-300 overflow-hidden">
                         @if($hasLogoImage)
-                            <img src="{{ asset($logoPath) }}" alt="Logo Sri Pintar" class="w-full h-full object-contain">
+                            <img src="{{ asset($logoPath) }}" alt="Logo SRI PINTAR" class="w-full h-full object-contain">
                         @else
-                            <i class="fa-solid fa-wheat-awn text-2xl text-accent"></i>
+                            <i class="fa-solid fa-wheat-awn text-2xl text-[#1C6B98]"></i>
                         @endif
                     </div>
                     <div>
-                        <span class="text-2xl font-extrabold tracking-tight text-white block">Sri <span class="text-accent">Pintar</span></span>
+                        <span class="text-2xl font-extrabold tracking-tight text-white block leading-none">SRI <span class="text-[#F6C430]">PINTAR</span></span>
+                        <span class="text-[11px] font-medium text-white/75 tracking-wider uppercase mt-1 block">IoT Smart Grain Drying</span>
                     </div>
                 </a>
             </div>
 
             <!-- Middle Feature Showcase -->
-            <div class="relative z-10 space-y-8 my-auto py-12">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-badge text-xs font-semibold text-primary-100">
-                    <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
-                    Monitoring Real-Time
+            <div class="relative z-10 space-y-8 my-auto py-10">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-badge text-xs font-semibold text-[#FEF9E6]">
+                    <span class="w-2 h-2 rounded-full bg-[#F6C430] animate-pulse"></span>
+                    Sistem Monitoring IoT Real-Time
                 </div>
 
                 <h1 class="text-4xl xl:text-5xl font-extrabold tracking-tight text-white leading-tight">
-                    Kelola Pengering Gabah & Operasional RMU Secara <span class="text-accent underline decoration-accent/40 decoration-wavy decoration-2">Cerdas</span>.
+                    Kelola Pengering Gabah &amp; Operasional RMU Secara <span class="text-[#F6C430]">Cerdas</span>.
                 </h1>
 
-                <p class="text-primary-100 text-base xl:text-lg leading-relaxed max-w-xl">
-                    Integrasi sensor IoT terkoneksi langsung dengan sistem pengering bed dryer.
+                <p class="text-white/80 text-base xl:text-lg leading-relaxed max-w-xl">
+                    Pantau kadar air gabah, suhu inlet, kelembapan ruang, serta status blower dan agitator secara presisi langsung dari sensor SPR &amp; SPHA.
                 </p>
 
-                <!-- Feature Grid Badges -->
-                <div class="grid grid-cols-2 gap-4 pt-4">
-                    <div class="glass-badge p-4 rounded-xl flex items-start gap-3">
-                        <div class="p-2.5 rounded-lg bg-white/10 text-accent">
-                            <i class="fa-solid fa-microchip text-lg"></i>
+                <!-- Telemetry Preview Chips -->
+                <div class="grid grid-cols-3 gap-3 pt-2">
+                    <div class="glass-badge p-4 rounded-2xl">
+                        <div class="w-9 h-9 rounded-xl bg-[#1C6B98]/50 border border-white/20 flex items-center justify-center text-[#F6C430] mb-2.5">
+                            <i class="fa-solid fa-droplet text-sm"></i>
                         </div>
-                        <div>
-                            <h4 class="font-semibold text-sm text-white">Sensor Real-time</h4>
-                            <p class="text-xs text-primary-200 mt-0.5">Suhu, kelembapan & kadar air gabah</p>
+                        <p class="text-[11px] text-white/70 font-semibold uppercase tracking-wider">Kadar Air</p>
+                        <p class="text-lg font-extrabold text-white mt-0.5 tabular-nums">14.2%</p>
+                        <p class="text-[10px] text-[#F6C430] mt-0.5">Sensor SPR</p>
+                    </div>
+                    <div class="glass-badge p-4 rounded-2xl">
+                        <div class="w-9 h-9 rounded-xl bg-[#F08519]/40 border border-white/20 flex items-center justify-center text-[#FEF9E6] mb-2.5">
+                            <i class="fa-solid fa-temperature-high text-sm"></i>
                         </div>
+                        <p class="text-[11px] text-white/70 font-semibold uppercase tracking-wider">Suhu Inlet</p>
+                        <p class="text-lg font-extrabold text-white mt-0.5 tabular-nums">52.4°C</p>
+                        <p class="text-[10px] text-white/80 mt-0.5">Sensor SPHA</p>
+                    </div>
+                    <div class="glass-badge p-4 rounded-2xl">
+                        <div class="w-9 h-9 rounded-xl bg-[#46863C]/50 border border-white/20 flex items-center justify-center text-[#EDF6EC] mb-2.5">
+                            <i class="fa-solid fa-wind text-sm"></i>
+                        </div>
+                        <p class="text-[11px] text-white/70 font-semibold uppercase tracking-wider">Kelembapan</p>
+                        <p class="text-lg font-extrabold text-white mt-0.5 tabular-nums">58.0%</p>
+                        <p class="text-[10px] text-white/80 mt-0.5">Real-Time</p>
                     </div>
                 </div>
             </div>
 
             <!-- Bottom Footer Info -->
-            <div class="relative z-10 flex items-center justify-between text-xs text-primary-200 border-t border-white/10 pt-6">
-                <span>&copy; {{ date('Y') }} Sri Pintar. All rights reserved.</span>
+            <div class="relative z-10 flex items-center justify-between text-xs text-white/70 border-t border-white/15 pt-6">
+                <span>&copy; {{ date('Y') }} SRI PINTAR. All rights reserved.</span>
+                <span class="inline-flex items-center gap-1.5 text-white/80 font-medium">
+                    <i class="fa-solid fa-shield-halved text-[#F6C430]"></i> Portal Aman
+                </span>
             </div>
         </div>
 
@@ -157,14 +198,17 @@
             <!-- Mobile Brand Bar (Only visible on small screens) -->
             <div class="w-full max-w-md lg:hidden mb-8 text-center">
                 <a href="{{ url('/') }}" class="inline-flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-white/80 border border-gray-200 shadow-md flex items-center justify-center p-1.5 overflow-hidden">
+                    <div class="w-11 h-11 rounded-2xl bg-white border border-[#E5E9E2] shadow-md flex items-center justify-center p-1.5 overflow-hidden">
                         @if($hasLogoImage)
-                            <img src="{{ asset($logoPath) }}" alt="Logo Sri Pintar" class="w-full h-full object-contain">
+                            <img src="{{ asset($logoPath) }}" alt="Logo SRI PINTAR" class="w-full h-full object-contain">
                         @else
-                            <i class="fa-solid fa-wheat-awn text-xl text-primary"></i>
+                            <i class="fa-solid fa-wheat-awn text-xl text-[#1C6B98]"></i>
                         @endif
                     </div>
-                    <span class="text-xl font-bold tracking-tight text-primary">Sri <span class="text-accent">Pintar</span></span>
+                    <div class="text-left">
+                        <span class="text-xl font-extrabold tracking-tight text-[#1C6B98] block leading-none">SRI <span class="text-[#46863C]">PINTAR</span></span>
+                        <span class="text-[10px] font-semibold text-[#60706B] uppercase tracking-wider">IoT Smart Grain Drying</span>
+                    </div>
                 </a>
             </div>
 
@@ -172,8 +216,8 @@
                 
                 <!-- Flash Messages -->
                 @if(session('success'))
-                    <div class="bg-green-50 border border-green-200 text-green-800 p-4 rounded-2xl flex items-start gap-3 shadow-sm animate-fade-in" role="alert">
-                        <div class="p-1 text-green-600">
+                    <div class="bg-[#EDF6EC] border border-[#46863C]/30 text-[#214019] p-4 rounded-2xl flex items-start gap-3 shadow-sm" role="alert">
+                        <div class="p-0.5 text-[#46863C]">
                             <i class="fa-solid fa-circle-check text-lg"></i>
                         </div>
                         <div class="text-sm font-medium">
@@ -183,8 +227,8 @@
                 @endif
 
                 @if($errors->any())
-                    <div class="bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl flex items-start gap-3 shadow-sm animate-fade-in" role="alert">
-                        <div class="p-1 text-red-600">
+                    <div class="bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl flex items-start gap-3 shadow-sm" role="alert">
+                        <div class="p-0.5 text-red-600">
                             <i class="fa-solid fa-circle-exclamation text-lg"></i>
                         </div>
                         <div class="text-sm">
@@ -205,7 +249,7 @@
 
             <!-- Mobile Back Button -->
             <div class="lg:hidden mt-8 text-center">
-                <a href="{{ url('/') }}" class="text-xs font-medium text-gray-500 hover:text-primary transition inline-flex items-center gap-1.5">
+                <a href="{{ url('/') }}" class="text-xs font-medium text-[#60706B] hover:text-[#1C6B98] transition inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
                 </a>
             </div>
