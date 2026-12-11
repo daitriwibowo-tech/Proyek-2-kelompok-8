@@ -23,7 +23,7 @@ class CheckRole
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return redirect()->route('web-client.login')->withErrors([
+            return redirect()->route('iot.login')->withErrors([
                 'email' => 'Akun Anda telah ditangguhkan (Suspended). Silakan hubungi administrator.'
             ]);
         }

@@ -12,11 +12,11 @@ class DashboardController extends Controller
         $user = auth()->user();
         
         if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('iot.admin.dashboard');
         } elseif ($user->isClient()) {
-            return redirect()->route('client.dashboard');
+            return redirect()->route('iot.client.dashboard');
         } elseif ($user->isOperator()) {
-            return redirect()->route('operator.dashboard');
+            return redirect()->route('iot.operator.dashboard');
         }
         
         return abort(403);

@@ -95,7 +95,7 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
-        return redirect('/web-client/dashboard')->with('success', 'Registrasi berhasil!');
+        return redirect()->route('iot.client.dashboard')->with('success', 'Registrasi berhasil!');
     }
 
     public function logout(Request $request)
