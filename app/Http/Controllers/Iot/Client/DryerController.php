@@ -25,7 +25,6 @@ use App\Models\DryerDeviceTargetRequest;
 use App\Models\DryerDeviceTarget;
 use App\Services\DryerTargetMqttService;
 use App\Services\DevicePairingMqttService;
-use App\Services\MoistureTwoPointCalibrationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,16 +35,13 @@ class DryerController extends Controller
 {
     protected DryerTargetMqttService $targetMqttService;
     protected DevicePairingMqttService $pairingMqttService;
-    protected MoistureTwoPointCalibrationService $twoPointCalibrationService;
 
     public function __construct(
         DryerTargetMqttService $targetMqttService,
-        DevicePairingMqttService $pairingMqttService,
-        MoistureTwoPointCalibrationService $twoPointCalibrationService
+        DevicePairingMqttService $pairingMqttService
     ) {
         $this->targetMqttService = $targetMqttService;
         $this->pairingMqttService = $pairingMqttService;
-        $this->twoPointCalibrationService = $twoPointCalibrationService;
     }
 
     /**
@@ -257,13 +253,6 @@ class DryerController extends Controller
             'grain_type_ids.*' => 'exists:grain_types,id',
             'target_moisture' => 'required|numeric|min:1|max:100',
             'initial_weight' => 'required|numeric|min:1',
-            'initial_moisture_ar' => 'nullable|numeric|min:1|max:100',
-            'kalibrasi_jarak_jauh' => 'nullable|array',
-            'kalibrasi_jarak_jauh.iot_partner_id' => 'nullable|array',
-            'kalibrasi_jarak_jauh.lower' => 'nullable|array',
-            'kalibrasi_jarak_jauh.lower.*' => 'nullable|numeric|min:0|max:100',
-            'kalibrasi_jarak_jauh.upper' => 'nullable|array',
-            'kalibrasi_jarak_jauh.upper.*' => 'nullable|numeric|min:0|max:100',
             'custom_composition' => 'sometimes|boolean',
             'weight_composition' => 'required_if:custom_composition,1|array',
             'weight_composition.*' => 'nullable|numeric|min:0',
@@ -366,16 +355,10 @@ class DryerController extends Controller
                 $grainLength = (($request->initial_weight / 500) / ($bedDryer->length * $bedDryer->width)) * 100;
             }
 
-            $parsedInitialCalibration = $this->twoPointCalibrationService->parseRemoteCalibrationInputs(
-                $request->input('kalibrasi_jarak_jauh'),
-                $request->filled('initial_moisture_ar') ? (float) $request->input('initial_moisture_ar') : null
-            );
-
             // Create dryer (use_token set to true automatically, no token balance check)
             $dryer = Dryer::create([
                 'bed_dryer_id' => $request->bed_dryer_id,
                 'target_moisture' => $request->target_moisture,
-                'initial_moisture_ar' => $parsedInitialCalibration['overall_average'],
                 'initial_weight' => $request->initial_weight,
                 'grain_length' => $grainLength,
                 'pic_start' => Auth::id(),
@@ -390,17 +373,6 @@ class DryerController extends Controller
 
             DB::commit();
 
-            // Run pre-drying two-point ADC calibration (OUTSIDE DB transaction)
-            $calibrationResults = [];
-            if ($parsedInitialCalibration['overall_average'] !== null || ! empty($parsedInitialCalibration['per_partner'])) {
-                $calibrationResults = $this->twoPointCalibrationService->calibratePreDrying(
-                    dryer: $dryer,
-                    fallbackInitialMoistureAr: $parsedInitialCalibration['overall_average'],
-                    userId: Auth::id(),
-                    perPartnerMoisture: $parsedInitialCalibration['per_partner']
-                );
-            }
-
             // Send target moisture & grain length to devices via MQTT (OUTSIDE DB transaction to prevent lock contention)
             $sendResults = $this->targetMqttService->sendTargetToNeededDevices($dryer);
 
@@ -412,7 +384,6 @@ class DryerController extends Controller
                     'success' => true,
                     'dryer_id' => $dryer->id,
                     'send_results' => $sendResults,
-                    'calibration_results' => $calibrationResults,
                     'redirect_url' => route('iot.client.dryers.show', $dryer->id)
                 ]);
             }
@@ -527,7 +498,7 @@ class DryerController extends Controller
         // Calculate progress to target moisture
         $progress = 0;
         if ($latestData && $latestData->moisture_avg && $dryer->target_moisture) {
-            $initialMoisture = $dryer->initial_moisture_ar ? (float) $dryer->initial_moisture_ar : 25;
+            $initialMoisture = 25;
             $moistureReduction = $initialMoisture - $latestData->moisture_avg;
             $totalReductionNeeded = $initialMoisture - $dryer->target_moisture;
             $progress = $totalReductionNeeded > 0 ? min(100, max(0, ($moistureReduction / $totalReductionNeeded) * 100)) : 0;
@@ -698,13 +669,6 @@ class DryerController extends Controller
         if ($finishOption === 'complete' || $request->filled('final_weight')) {
             $request->validate([
                 'final_weight' => 'required|numeric|min:0|max:' . $dryer->initial_weight,
-                'final_moisture_ar' => 'nullable|numeric|min:1|max:100',
-                'kalibrasi_jarak_jauh' => 'nullable|array',
-                'kalibrasi_jarak_jauh.iot_partner_id' => 'nullable|array',
-                'kalibrasi_jarak_jauh.lower' => 'nullable|array',
-                'kalibrasi_jarak_jauh.lower.*' => 'nullable|numeric|min:0|max:100',
-                'kalibrasi_jarak_jauh.upper' => 'nullable|array',
-                'kalibrasi_jarak_jauh.upper.*' => 'nullable|numeric|min:0|max:100',
                 'use_custom_datetime' => 'sometimes|boolean',
                 'end_date' => 'required_if:use_custom_datetime,1|nullable|date',
                 'end_time' => 'required_if:use_custom_datetime,1|nullable|date_format:H:i:s'
@@ -757,29 +721,14 @@ class DryerController extends Controller
             $duration = (int) round($startDateTime->diffInMinutes($now));
         }
 
-        $parsedFinalCalibration = $this->twoPointCalibrationService->parseRemoteCalibrationInputs(
-            $request->input('kalibrasi_jarak_jauh'),
-            $request->filled('final_moisture_ar') ? (float) $request->input('final_moisture_ar') : null
-        );
-
         $dryer->update([
             'status' => $newStatus,
             'end_date' => $endDate,
             'end_time' => $endTime,
             'final_weight' => $finalWeight,
-            'final_moisture_ar' => $newStatus === Dryer::STATUS_COMPLETE ? $parsedFinalCalibration['overall_average'] : null,
             'pic_end' => Auth::id(),
             'actual_duration' => $duration
         ]);
-
-        if ($newStatus === Dryer::STATUS_COMPLETE && ($parsedFinalCalibration['overall_average'] !== null || ! empty($parsedFinalCalibration['per_partner']))) {
-            $this->twoPointCalibrationService->calibratePostDrying(
-                dryer: $dryer,
-                fallbackFinalMoistureAr: $parsedFinalCalibration['overall_average'],
-                userId: Auth::id(),
-                perPartnerMoisture: $parsedFinalCalibration['per_partner']
-            );
-        }
         
         $message = $newStatus === Dryer::STATUS_COMPLETE 
             ? 'Proses pengeringan berhasil diselesaikan.' 
@@ -806,35 +755,13 @@ class DryerController extends Controller
 
         $request->validate([
             'final_weight' => 'required|numeric|min:0|max:' . $dryer->initial_weight,
-            'final_moisture_ar' => 'nullable|numeric|min:1|max:100',
-            'kalibrasi_jarak_jauh' => 'nullable|array',
-            'kalibrasi_jarak_jauh.iot_partner_id' => 'nullable|array',
-            'kalibrasi_jarak_jauh.lower' => 'nullable|array',
-            'kalibrasi_jarak_jauh.lower.*' => 'nullable|numeric|min:0|max:100',
-            'kalibrasi_jarak_jauh.upper' => 'nullable|array',
-            'kalibrasi_jarak_jauh.upper.*' => 'nullable|numeric|min:0|max:100',
         ]);
-
-        $parsedFinalCalibration = $this->twoPointCalibrationService->parseRemoteCalibrationInputs(
-            $request->input('kalibrasi_jarak_jauh'),
-            $request->filled('final_moisture_ar') ? (float) $request->input('final_moisture_ar') : null
-        );
 
         $dryer->update([
             'final_weight' => $request->final_weight,
-            'final_moisture_ar' => $parsedFinalCalibration['overall_average'],
             'status' => Dryer::STATUS_COMPLETE,
             'pic_end' => $dryer->pic_end ?? Auth::id()
         ]);
-
-        if ($parsedFinalCalibration['overall_average'] !== null || ! empty($parsedFinalCalibration['per_partner'])) {
-            $this->twoPointCalibrationService->calibratePostDrying(
-                dryer: $dryer,
-                fallbackFinalMoistureAr: $parsedFinalCalibration['overall_average'],
-                userId: Auth::id(),
-                perPartnerMoisture: $parsedFinalCalibration['per_partner']
-            );
-        }
 
         return redirect()->route('iot.client.dryers.show', $dryer->id)
             ->with('success', 'Berat akhir berhasil disimpan dan status pengeringan menjadi Selesai.');

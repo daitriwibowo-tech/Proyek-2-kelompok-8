@@ -56,7 +56,7 @@ class MoistureCalibrationRequest extends Model
 
     public function getActionAttribute(): string
     {
-        return $this->payload['action'] ?? 'calibrate_moisture';
+        return 'calibrate_moisture';
     }
 
     public function isPending(): bool

@@ -95,8 +95,6 @@ class MoistureCalibrationMqttService
         $calibration = MoistureSensorCalibration::create([
             'user_id' => $effectiveUserId,
             'iot_partner_id' => $iotPartner->id,
-            'calibration_mode' => MoistureSensorCalibration::MODE_OFFSET,
-            'calibration_phase' => MoistureSensorCalibration::PHASE_MANUAL,
             'calibration_offset' => $calibrationOffset,
             'is_success' => null
         ]);
@@ -134,125 +132,6 @@ class MoistureCalibrationMqttService
         $this->sendCalibrationCommand($iotPartner, $payload, $request);
 
         return $request;
-    }
-
-    /**
-     * Persist and send a two-point ADC linear calibration (slope_m, intercept_c) via MQTT.
-     * Records the calibration even if the device is currently offline so history & defaults remain consistent.
-     */
-    public function requestTwoPointCalibration(
-        IotPartner $iotPartner,
-        ?int $dryerId,
-        string $phase,
-        float $wetAdc,
-        float $wetMoistureAr,
-        float $dryAdc,
-        float $dryMoistureAr,
-        float $slopeM,
-        float $interceptC,
-        bool $usedDefaultDryPoint,
-        ?int $userId = null,
-        bool $allowWhileDrying = false
-    ): ?MoistureCalibrationRequest {
-        if (! $allowWhileDrying && $this->isDryerActive($iotPartner)) {
-            Log::warning('Device is currently drying, cannot run two-point calibration', [
-                'iot_partner_id' => $iotPartner->id,
-                'phase' => $phase,
-            ]);
-
-            return null;
-        }
-
-        $effectiveUserId = $userId ?: Auth::id();
-        if (! $effectiveUserId && $iotPartner->client) {
-            $effectiveUserId = $iotPartner->client->user_id;
-        }
-
-        if (! $effectiveUserId) {
-            Log::error('No user_id found for two-point calibration creation', [
-                'iot_partner_id' => $iotPartner->id,
-            ]);
-
-            return null;
-        }
-
-        $requestId = $this->generateRequestId();
-
-        $calibration = MoistureSensorCalibration::create([
-            'user_id' => $effectiveUserId,
-            'iot_partner_id' => $iotPartner->id,
-            'dryer_id' => $dryerId,
-            'calibration_mode' => MoistureSensorCalibration::MODE_TWO_POINT,
-            'calibration_phase' => $phase,
-            'wet_adc' => $wetAdc,
-            'wet_moisture_ar' => $wetMoistureAr,
-            'dry_adc' => $dryAdc,
-            'dry_moisture_ar' => $dryMoistureAr,
-            'slope_m' => $slopeM,
-            'intercept_c' => $interceptC,
-            'used_default_dry_point' => $usedDefaultDryPoint,
-            'calibration_offset' => null,
-            'is_success' => null,
-        ]);
-
-        $payload = $this->buildTwoPointCalibrationPayload(
-            iotPartner: $iotPartner,
-            requestId: $requestId,
-            phase: $phase,
-            slopeM: $slopeM,
-            interceptC: $interceptC
-        );
-
-        $request = MoistureCalibrationRequest::create([
-            'request_id' => $requestId,
-            'iot_partner_id' => $iotPartner->id,
-            'moisture_sensor_calibration_id' => $calibration->id,
-            'status' => 'pending',
-            'payload' => $payload,
-        ]);
-
-        if (! $this->isDeviceOnline($iotPartner)) {
-            Log::warning('Device offline during two-point calibration; record saved, MQTT skipped', [
-                'iot_partner_id' => $iotPartner->id,
-                'request_id' => $requestId,
-                'phase' => $phase,
-            ]);
-            $request->markAsFailed('Device is offline');
-            $calibration->update(['is_success' => false]);
-
-            return $request;
-        }
-
-        $this->sendCalibrationCommand($iotPartner, $payload, $request);
-
-        return $request;
-    }
-
-    protected function buildTwoPointCalibrationPayload(
-        IotPartner $iotPartner,
-        string $requestId,
-        string $phase,
-        float $slopeM,
-        float $interceptC
-    ): array {
-        return [
-            'request_id' => $requestId,
-            'action' => 'calibrate_two_point',
-            'timestamp' => Carbon::now()->toIso8601String(),
-            'device_info' => [
-                'iot_device_id' => $iotPartner->iot_device_id,
-                'iot_partner_id' => $iotPartner->id,
-                'expected_device_name' => $iotPartner->iotDevice->device_name ?? '',
-            ],
-            'calibration_info' => [
-                'sensor_type' => 'moisture',
-                'mode' => MoistureSensorCalibration::MODE_TWO_POINT,
-                'phase' => $phase,
-                'slope_m' => $slopeM,
-                'intercept_c' => $interceptC,
-                'unit' => 'percent',
-            ],
-        ];
     }
 
     protected function buildCalibrationPayload(
@@ -437,17 +316,14 @@ class MoistureCalibrationMqttService
             
             $calibration = $request->moistureSensorCalibration;
             if ($calibration) {
-                $updateData = ['is_success' => true];
                 if (isset($responseData['calibration_offset'])) {
-                    $updateData['calibration_offset'] = (float) $responseData['calibration_offset'];
+                    $calibration->update([
+                        'calibration_offset' => (float) $responseData['calibration_offset'],
+                        'is_success' => true
+                    ]);
+                } else {
+                    $calibration->update(['is_success' => true]);
                 }
-                if (isset($responseData['slope_m'])) {
-                    $updateData['slope_m'] = (float) $responseData['slope_m'];
-                }
-                if (isset($responseData['intercept_c'])) {
-                    $updateData['intercept_c'] = (float) $responseData['intercept_c'];
-                }
-                $calibration->update($updateData);
             }
             
             $iotPartner = $request->iotPartner;

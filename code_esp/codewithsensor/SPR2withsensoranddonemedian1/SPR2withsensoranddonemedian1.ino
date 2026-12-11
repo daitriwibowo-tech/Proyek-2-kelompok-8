@@ -106,11 +106,6 @@ String pairedWarehouseId = "";
 String pairedPairingId = "";
 
 float moistureCalibrationOffset = 0.0;
-const float DEFAULT_CAL_SLOPE_M = -0.0329924;
-const float DEFAULT_CAL_INTERCEPT_C = 97.4266;
-bool useTwoPointCal = true;
-float calSlopeM = DEFAULT_CAL_SLOPE_M;
-float calInterceptC = DEFAULT_CAL_INTERCEPT_C;
 String lastReceivedCalibrationRequestId = "";
 
 float targetMoisture = 12.0;  // DEFAULT TARGET 12%
@@ -159,7 +154,6 @@ float medians5Sec_NTCTemp[SECONDS_PER_INTERVAL];     // Median 1s dari 10 sampel
 float medians5Sec_SoilRaw[SECONDS_PER_INTERVAL];    // Median 1s dari 10 sampel Soil
 
 // Hasil Rata-Rata
-float latestSoilAdcRaw = 0.0;
 float latestRawMoisture = 0.0;
 float latestMoisture = 0.0;
 bool isMoistureValid = false;
@@ -235,7 +229,6 @@ void handleWifiConfiguration(String input);
 void updateSubscriptions();
 void handleCalibrationCommand(String message);
 void sendCalibrationResponse(String requestId, bool success, String errorMessage, float newOffset);
-void sendTwoPointCalibrationResponse(String requestId, bool success, String errorMessage, float slopeM, float interceptC);
 void saveCalibrationState();
 void loadCalibrationState();
 void handleTargetCommand(String message);
@@ -570,17 +563,13 @@ void sampleHardwareSensors100ms() {
       // Rata-rata Median Soil Moisture Raw 5 Detik
       float avgSoilRaw = getAverageFloat(medians5Sec_SoilRaw, SECONDS_PER_INTERVAL);
       if (isnan(avgSoilRaw)) avgSoilRaw = DRY_VALUE;
-      latestSoilAdcRaw = avgSoilRaw;
 
-      // Hitung persentase mentah (referensi/audit)
+      // Hitung persentase kelembaban berdasarkan rata-rata rawValue (Sesuai kalibrasi SPR2)
       float persenMoist = (float)(avgSoilRaw - DRY_VALUE) / (WET_VALUE - DRY_VALUE) * 100.0;
       persenMoist = constrain(persenMoist, 0.0, 100.0);
       latestRawMoisture = persenMoist;
 
-      // Kalibrasi 2-titik berbasis ADC jika aktif, fallback ke offset lama
-      float calibratedMoist = useTwoPointCal
-        ? ((calSlopeM * avgSoilRaw) + calInterceptC)
-        : (persenMoist + moistureCalibrationOffset);
+      float calibratedMoist = persenMoist + moistureCalibrationOffset;
       calibratedMoist = constrain(calibratedMoist, 0.0, 100.0);
       latestMoisture = calibratedMoist;
       isMoistureValid = true;
@@ -1078,7 +1067,7 @@ void handleCalibrationCommand(String message) {
   
   String requestId = doc["request_id"] | "";
   String action = doc["action"] | "";
-  if (action != "calibrate_moisture" && action != "calibrate_two_point") return;
+  if (action != "calibrate_moisture") return;
   
   if (requestId.length() > 0 && lastReceivedCalibrationRequestId == requestId) return;
   if (requestId.length() > 0) lastReceivedCalibrationRequestId = requestId;
@@ -1100,41 +1089,19 @@ void handleCalibrationCommand(String message) {
   }
   
   String sensorType = calibrationInfo["sensor_type"] | "";
+  float newOffset = calibrationInfo["calibration_offset"] | 0.0;
+  
   if (sensorType != "moisture") {
     sendCalibrationResponse(requestId, false, "Unsupported sensor type: " + sensorType, 0);
     return;
   }
-
-  String mode = calibrationInfo["mode"] | (action == "calibrate_two_point" ? "two_point" : "offset");
-
-  if (mode == "two_point") {
-    float newSlope = calibrationInfo["slope_m"] | 0.0;
-    float newIntercept = calibrationInfo["intercept_c"] | 0.0;
-
-    if (newSlope >= 0.0 || newSlope < -0.5) {
-      sendTwoPointCalibrationResponse(requestId, false, "Slope out of valid range", newSlope, newIntercept);
-      return;
-    }
-
-    calSlopeM = newSlope;
-    calInterceptC = newIntercept;
-    useTwoPointCal = true;
-    saveCalibrationState();
-    Serial.printf("✅ 2-POINT CALIBRATION SAVED: m=%.6f, c=%.4f\n", calSlopeM, calInterceptC);
-
-    sendTwoPointCalibrationResponse(requestId, true, "", calSlopeM, calInterceptC);
-    verificationFailCount = 0;
-    return;
-  }
-
-  float newOffset = calibrationInfo["calibration_offset"] | 0.0;
+  
   if (newOffset < -50 || newOffset > 50) {
     sendCalibrationResponse(requestId, false, "Offset out of range", 0);
     return;
   }
   
   moistureCalibrationOffset = newOffset;
-  useTwoPointCal = false;
   saveCalibrationState();
   Serial.printf("✅ CALIBRATION SAVED: offset %.2f\n", newOffset);
   
@@ -1326,36 +1293,6 @@ void sendCalibrationResponse(String requestId, bool success, String errorMessage
   mqttClient.loop();
 }
 
-void sendTwoPointCalibrationResponse(String requestId, bool success, String errorMessage, float slopeM, float interceptC) {
-  if (!mqttClient.connected() || WiFi.status() != WL_CONNECTED) return;
-  
-  DynamicJsonDocument response(512);
-  if (requestId.length() > 0) response["request_id"] = requestId;
-  response["status"] = success ? "success" : "failed";
-  response["timestamp"] = getCurrentTimestamp();
-  
-  JsonObject data = response.createNestedObject("data");
-  data["sensor_type"] = "moisture";
-  data["mode"] = "two_point";
-  data["iot_device_id"] = device_id;
-  data["device_name"] = device_name;
-  
-  if (success) {
-    data["slope_m"] = slopeM;
-    data["intercept_c"] = interceptC;
-    data["applied_at"] = getCurrentTimestamp();
-    data["calibrated"] = true;
-  }
-  if (!success && errorMessage.length() > 0) {
-    data["message"] = errorMessage;
-  }
-  
-  String output;
-  serializeJson(response, output);
-  mqttClient.publish(calibrationResponseTopic.c_str(), output.c_str(), false);
-  mqttClient.loop();
-}
-
 void sendDeviceResponse(String requestId, bool success, String errorMessage) {
   if (!mqttClient.connected() || deviceResponseTopic.length() == 0) return;
   
@@ -1456,7 +1393,7 @@ void sendSensorDataPeriodic() {
   
   String sensorTopic = sensorTopicPrefix + "/" + pairedPairingId;
   
-  DynamicJsonDocument doc(768);
+  DynamicJsonDocument doc(512);
   
   doc["device_id"] = device_id;
   doc["date"] = getCurrentDate();
@@ -1466,16 +1403,11 @@ void sendSensorDataPeriodic() {
   if (isMoistureValid && !isnan(latestMoisture)) {
     doc["moisture"] = round(latestMoisture * 100.0) / 100.0;
     doc["moisture_raw"] = round(latestRawMoisture * 100.0) / 100.0;
-    doc["adc_raw"] = round(latestSoilAdcRaw * 100.0) / 100.0;
   } else {
     doc["moisture"] = nullptr;
     doc["moisture_raw"] = nullptr;
-    doc["adc_raw"] = nullptr;
   }
   doc["moisture_offset"] = moistureCalibrationOffset;
-  doc["cal_mode"] = useTwoPointCal ? "two_point" : "offset";
-  doc["cal_slope"] = calSlopeM;
-  doc["cal_intercept"] = calInterceptC;
 
   // 2. Suhu Gabah (NTC Pin 36)
   if (isGrainTempValid && !isnan(latestGrainTemp)) {
@@ -1612,16 +1544,10 @@ void loadPairingState() {
 
 void saveCalibrationState() {
   preferences.putFloat("moisture_offset", moistureCalibrationOffset);
-  preferences.putBool("use_2pt_cal", useTwoPointCal);
-  preferences.putFloat("cal_slope_m", calSlopeM);
-  preferences.putFloat("cal_int_c", calInterceptC);
 }
 
 void loadCalibrationState() {
   moistureCalibrationOffset = preferences.getFloat("moisture_offset", 0.0);
-  useTwoPointCal = preferences.getBool("use_2pt_cal", true);
-  calSlopeM = preferences.getFloat("cal_slope_m", DEFAULT_CAL_SLOPE_M);
-  calInterceptC = preferences.getFloat("cal_int_c", DEFAULT_CAL_INTERCEPT_C);
 }
 
 void saveTargetState() {

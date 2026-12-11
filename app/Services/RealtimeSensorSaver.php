@@ -126,27 +126,14 @@ class RealtimeSensorSaver
     {
         // SPR / Sensor All-in-One
         if (in_array($iotType, ['spr', 'sensor all-in-one', 'sensor kadar air', 'allinone', 'all-in-one'])) {
-            $moistureUpdate = [];
-            if (isset($data['moisture']) && is_numeric($data['moisture']) && (float) $data['moisture'] > 0) {
-                $moistureUpdate['moisture_value'] = (float) $data['moisture'];
-            }
-            if (isset($data['adc_raw']) && is_numeric($data['adc_raw'])) {
-                $moistureUpdate['adc_raw'] = (float) $data['adc_raw'];
-            }
-            if (isset($data['moisture_raw']) && is_numeric($data['moisture_raw'])) {
-                $moistureUpdate['moisture_raw'] = (float) $data['moisture_raw'];
-            }
-
-            if (! empty($moistureUpdate)) {
-                try {
-                    MoistureDetail::updateOrCreate(
-                        ['device_pairing_id' => $devicePairingId, 'date' => $date, 'time' => $time],
-                        $moistureUpdate
-                    );
-                } catch (\Throwable $e) {
-                    Log::warning('[RealtimeSensorSaver] Upsert gagal untuk MoistureDetail: ' . $e->getMessage());
-                }
-            }
+            self::upsert(
+                MoistureDetail::class,
+                $devicePairingId,
+                $date,
+                $time,
+                'moisture_value',
+                $data['moisture'] ?? null
+            );
 
             self::upsert(
                 GrainTemperatureDetail::class,

@@ -91,20 +91,6 @@
                         <span id="final_weight_value" class="font-bold text-purple-700">{{ $dryer->final_weight ?? '-' }}</span>
                         <span class="text-gray-500">kg</span>
                     </div>
-                    @if($dryer->initial_moisture_ar !== null)
-                    <div class="flex items-center gap-1.5 text-gray-600" id="initial_moisture_ar_info">
-                        <i class="fas fa-tint text-cyan-600"></i>
-                        <span class="text-gray-400 font-medium">KA Awal (AR):</span>
-                        <span class="font-bold text-cyan-700">{{ number_format((float) $dryer->initial_moisture_ar, 2) }}%</span>
-                    </div>
-                    @endif
-                    @if($dryer->final_moisture_ar !== null)
-                    <div class="flex items-center gap-1.5 text-gray-600" id="final_moisture_ar_info">
-                        <i class="fas fa-tint text-emerald-600"></i>
-                        <span class="text-gray-400 font-medium">KA Akhir (AR):</span>
-                        <span class="font-bold text-emerald-700">{{ number_format((float) $dryer->final_moisture_ar, 2) }}%</span>
-                    </div>
-                    @endif
                 </div>
 
                 <!-- Komposisi Berat Gabah (Dynamic) -->

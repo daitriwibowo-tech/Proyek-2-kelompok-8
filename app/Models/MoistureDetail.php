@@ -12,18 +12,14 @@ class MoistureDetail extends Model
     protected $fillable = [
         'device_pairing_id',
         'moisture_value',
-        'adc_raw',
-        'moisture_raw',
         'date',
-        'time',
+        'time'
     ];
-
+    
     protected $casts = [
         'moisture_value' => 'decimal:2',
-        'adc_raw' => 'decimal:2',
-        'moisture_raw' => 'decimal:2',
         'date' => 'date',
-        'time' => 'datetime:H:i:s',
+        'time' => 'datetime:H:i:s'
     ];
     
     public function devicePairing(): BelongsTo

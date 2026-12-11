@@ -105,8 +105,6 @@ class SensorDataService
             
             $this->deviceStatusService->processSensorDataForStatus($iotPartnerId, $data);
 
-            MoistureTwoPointCalibrationService::cacheLatestTelemetry($iotPartnerId, $iotTypeName, $data);
-
             $devicePairing = DevicePairing::with(['bedDryer.activeDryer', 'bedDryer.warehouse.address'])
                 ->where('id', $devicePairingId)
                 ->first();
@@ -148,17 +146,9 @@ class SensorDataService
         DB::transaction(function () use ($devicePairingId, $iotPartnerId, $iotTypeName, $data, $date, $time) {
             // For Spr / Sensor All-in-One - GUNAKAN UPSERT dengan lock
             if (in_array($iotTypeName, ['spr', 'Spr', 'Sensor All-in-One'])) {
-                $moistureVal = (isset($data['moisture']) && is_numeric($data['moisture']) && (float) $data['moisture'] > 0)
+                $moistureVal = (isset($data['moisture']) && is_numeric($data['moisture']) && (float)$data['moisture'] > 0)
                     ? (float) $data['moisture']
                     : null;
-
-                $moisturePayload = ['moisture_value' => $moistureVal];
-                if (isset($data['adc_raw']) && is_numeric($data['adc_raw'])) {
-                    $moisturePayload['adc_raw'] = (float) $data['adc_raw'];
-                }
-                if (isset($data['moisture_raw']) && is_numeric($data['moisture_raw'])) {
-                    $moisturePayload['moisture_raw'] = (float) $data['moisture_raw'];
-                }
 
                 MoistureDetail::updateOrCreate(
                     [
@@ -166,7 +156,7 @@ class SensorDataService
                         'date' => $date,
                         'time' => $time
                     ],
-                    $moisturePayload
+                    ['moisture_value' => $moistureVal]
                 );
 
                 $grainTempVal = (isset($data['grain_temperature']) && is_numeric($data['grain_temperature']) && (float)$data['grain_temperature'] > 0)

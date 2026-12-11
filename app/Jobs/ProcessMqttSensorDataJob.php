@@ -9,7 +9,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use App\Services\SensorDataService;
 use App\Services\DeviceStatusService;
-use App\Services\MoistureTwoPointCalibrationService;
 use App\Services\RealtimeSensorSaver;
 use Illuminate\Support\Facades\Log;
 
@@ -45,13 +44,6 @@ class ProcessMqttSensorDataJob implements ShouldQueue
         DeviceStatusService $deviceStatusService
     ): void {
         try {
-            // 0. Cache latest SPR telemetry (adc_raw / moisture_raw) for pre-drying calibration
-            MoistureTwoPointCalibrationService::cacheLatestTelemetry(
-                $this->iotPartnerId,
-                $this->iotTypeName,
-                $this->data
-            );
-
             // 1. Process sensor data in main service (saves to detail tables & updates dryer status)
             $sensorDataService->processSensorData(
                 $this->iotTypeName,

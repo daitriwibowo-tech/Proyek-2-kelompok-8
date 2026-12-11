@@ -119,11 +119,6 @@ class IotPartner extends Model
         return $this->hasMany(MoistureSensorCalibration::class);
     }
 
-    public function moistureCalibrationDefault(): HasOne
-    {
-        return $this->hasOne(MoistureCalibrationDefault::class, 'iot_partner_id');
-    }
-
     public function agitatorThresholdCalibrations(): HasMany
     {
         return $this->hasMany(AgitatorThresholdCalibration::class, 'iot_partner_id');
