@@ -4,12 +4,18 @@ namespace App\Http\Controllers\Iot\Client;
 
 use App\Http\Controllers\Controller;
 use App\Models\IotPartner;
+use App\Models\KategoriKedalamanGabah;
 use App\Models\MoistureCalibrationRequest;
 use App\Models\MoistureSensorCalibration;
+use App\Models\Pemeriksaan;
 use App\Services\MoistureCalibrationMqttService;
+use App\Services\MoistureExponentialCalibrationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
 
 class MoistureCalibrationController extends Controller
 {
@@ -85,13 +91,34 @@ class MoistureCalibrationController extends Controller
         }
 
         $currentOffset = MoistureSensorCalibration::getCurrentOffset($iotPartner->id);
+        $expService = app(MoistureExponentialCalibrationService::class);
+        $profiles = $expService->ensureProfilesForPartner($iotPartner);
+        $latestMedianAdc = $expService->resolveLatestMedianAdc($iotPartner);
+
+        $pointsCount30 = Pemeriksaan::where('iot_partner_id', $iotPartner->id)
+            ->where('id_kategori_kedalaman_gabah', $profiles['low']->id_kategori_kedalaman_gabah)
+            ->where('is_active_for_curve', true)
+            ->count();
+        $pointsCount47 = Pemeriksaan::where('iot_partner_id', $iotPartner->id)
+            ->where('id_kategori_kedalaman_gabah', $profiles['high']->id_kategori_kedalaman_gabah)
+            ->where('is_active_for_curve', true)
+            ->count();
         
         $isPaired = $iotPartner->devicePairing !== null;
         $pairingInfo = $isPaired ? 
             'Device berpasang di Bed Dryer: ' . ($iotPartner->devicePairing->bedDryer->warehouse->name ?? '-') : 
             'Device belum berpasang. Kalibrasi tetap dapat dilakukan.';
 
-        return view('iot.client.moisture_calibration.create', compact('iotPartner', 'currentOffset', 'pairingInfo', 'isPaired'));
+        return view('iot.client.moisture_calibration.create', compact(
+            'iotPartner',
+            'currentOffset',
+            'pairingInfo',
+            'isPaired',
+            'profiles',
+            'latestMedianAdc',
+            'pointsCount30',
+            'pointsCount47'
+        ));
     }
 
     /**
@@ -371,5 +398,184 @@ class MoistureCalibrationController extends Controller
             'devices' => $devicesData,
             'last_update' => now()->toIso8601String()
         ]);
+    }
+
+    /**
+     * Get exponential calibration profiles (30 cm & 47 cm) and active curve points for an IoT partner.
+     */
+    public function getProfiles(IotPartner $iotPartner): JsonResponse
+    {
+        $client = Auth::user()->client;
+        if ($iotPartner->client_id !== $client->id) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $expService = app(MoistureExponentialCalibrationService::class);
+        $profiles = $expService->ensureProfilesForPartner($iotPartner);
+        $latestMedianAdc = $expService->resolveLatestMedianAdc($iotPartner);
+
+        $points30 = Pemeriksaan::where('iot_partner_id', $iotPartner->id)
+            ->where('id_kategori_kedalaman_gabah', $profiles['low']->id_kategori_kedalaman_gabah)
+            ->where('is_active_for_curve', true)
+            ->orderByDesc('id')
+            ->get();
+
+        $points47 = Pemeriksaan::where('iot_partner_id', $iotPartner->id)
+            ->where('id_kategori_kedalaman_gabah', $profiles['high']->id_kategori_kedalaman_gabah)
+            ->where('is_active_for_curve', true)
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'latest_median_adc' => $latestMedianAdc,
+            'profiles' => [
+                'low' => $profiles['low'],
+                'high' => $profiles['high'],
+                'low_cm' => $profiles['low_cm'],
+                'high_cm' => $profiles['high_cm'],
+            ],
+            'active_points_count' => [
+                'low' => $points30->count(),
+                'high' => $points47->count(),
+            ],
+            'min_mode_a_points' => MoistureExponentialCalibrationService::MIN_MODE_A_POINTS,
+        ]);
+    }
+
+    /**
+     * Execute Mode B (1-Point Live Trim) from the dedicated calibration menu and push via MQTT.
+     */
+    public function storeModeB(Request $request, IotPartner $iotPartner): JsonResponse|RedirectResponse
+    {
+        $client = Auth::user()->client;
+        if ($iotPartner->client_id !== $client->id) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+            }
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'depth_meter' => 'required|numeric|min:0.05|max:5.00',
+            'ar_device' => 'required|string|in:AR1,AR2,NONE',
+            'median_adc' => 'nullable|numeric|min:0|max:4095',
+            'ar_bawah' => 'required|array|min:1',
+            'ar_bawah.*' => 'required|numeric|min:1|max:100',
+            'ar_atas' => 'nullable|array',
+            'ar_atas.*' => 'nullable|numeric|min:1|max:100',
+            'phase' => 'nullable|string|max:30',
+        ]);
+
+        $expService = app(MoistureExponentialCalibrationService::class);
+        $medianAdc = isset($validated['median_adc']) && $validated['median_adc'] !== null
+            ? (float) $validated['median_adc']
+            : $expService->resolveLatestMedianAdc($iotPartner);
+
+        if ($medianAdc === null) {
+            $msg = 'Median ADC belum tersedia dari perangkat. Masukkan Median ADC secara manual atau tunggu data sensor masuk.';
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+
+            return back()->with('error', $msg);
+        }
+
+        try {
+            $depthMeter = (float) $validated['depth_meter'];
+            $result = $expService->applyModeB(
+                iotPartner: $iotPartner,
+                medianAdc: $medianAdc,
+                bottomReadings: $validated['ar_bawah'],
+                topReadings: $validated['ar_atas'] ?? [],
+                arDevice: $validated['ar_device'],
+                depthMeter: $depthMeter,
+                dryerId: null,
+                devicePairingId: $iotPartner->devicePairing?->id,
+                userId: Auth::id(),
+                phase: $validated['phase'] ?? 'pre dry'
+            );
+
+            $calibRequest = $this->calibrationMqttService->sendExponentialProfile(
+                iotPartner: $iotPartner,
+                profile: $result['profile'],
+                action: MoistureCalibrationRequest::ACTION_MODE_B,
+                compensation: $result['compensation'],
+                calibration: $result['calibration'],
+                pileHeightCm: $depthMeter * 100.0
+            );
+
+            $payload = [
+                'success' => true,
+                'message' => 'Kalibrasi Mode B berhasil dihitung dan dikirim ke ESP32.',
+                'request_id' => $calibRequest?->request_id,
+                'profile' => $result['profile'],
+                'reference' => $result['reference'],
+            ];
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json($payload);
+            }
+
+            return back()->with('success', $payload['message']);
+        } catch (InvalidArgumentException $e) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Execute Mode A (Full Exponential Curve Refit from M >= 3 active pemeriksaan points) and push via MQTT.
+     */
+    public function refitModeA(Request $request, IotPartner $iotPartner): JsonResponse|RedirectResponse
+    {
+        $client = Auth::user()->client;
+        if ($iotPartner->client_id !== $client->id) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+            }
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'depth_meter' => 'required|numeric|min:0.05|max:5.00',
+        ]);
+
+        $expService = app(MoistureExponentialCalibrationService::class);
+        $depthMeter = (float) $validated['depth_meter'];
+
+        try {
+            $result = $expService->applyModeA($iotPartner, $depthMeter);
+
+            $calibRequest = $this->calibrationMqttService->sendExponentialProfile(
+                iotPartner: $iotPartner,
+                profile: $result['profile'],
+                action: MoistureCalibrationRequest::ACTION_MODE_A,
+                pileHeightCm: $depthMeter * 100.0
+            );
+
+            $payload = [
+                'success' => true,
+                'message' => 'Kurva eksponensial (Mode A) berhasil dihitung ulang dan dikirim ke ESP32.',
+                'request_id' => $calibRequest?->request_id,
+                'profile' => $result['profile'],
+                'fit' => $result['fit'],
+            ];
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json($payload);
+            }
+
+            return back()->with('success', $payload['message']);
+        } catch (InvalidArgumentException $e) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
     }
 }

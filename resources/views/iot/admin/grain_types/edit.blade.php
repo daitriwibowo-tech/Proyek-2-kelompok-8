@@ -79,6 +79,34 @@
                 @enderror
             </div>
 
+            <!-- Densitas Curah (Bulk Density) -->
+            <div class="space-y-2">
+                <label for="bulk_density" class="block text-xs font-bold text-gray-700 dark:text-slate-200">
+                    <i class="fas fa-weight-hanging text-primary dark:text-secondary mr-1.5"></i>
+                    Densitas Curah (Bulk Density)
+                    <span class="text-rose-500">*</span>
+                </label>
+                <div class="relative">
+                    <input type="number"
+                           step="0.01"
+                           min="100"
+                           max="2000"
+                           name="bulk_density"
+                           id="bulk_density"
+                           value="{{ old('bulk_density', $grainType->bulk_density ?? 524) }}"
+                           required
+                           class="w-full px-4 py-2.5 pr-20 bg-gray-50/50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all @error('bulk_density') border-rose-500 @enderror"
+                           placeholder="Contoh: 524">
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400 dark:text-slate-400">kg/m³</span>
+                </div>
+                @error('bulk_density')
+                    <p class="text-xs text-rose-500 mt-1 flex items-center gap-1"><i class="fas fa-exclamation-circle text-[10px]"></i> {{ $message }}</p>
+                @enderror
+                <p class="text-xs text-gray-400 dark:text-slate-400">
+                    Satuan kg/m³ (contoh: 524 kg/m³ = 0,524 g/cm³).
+                </p>
+            </div>
+
             <!-- Live Preview Card -->
             <div class="bg-gray-50/80 dark:bg-slate-700/40 rounded-2xl border border-gray-200/80 dark:border-slate-700/60 p-4">
                 <div class="flex items-center justify-between">
@@ -89,6 +117,9 @@
                         <div>
                             <p class="text-xs text-gray-400 dark:text-slate-400 font-semibold uppercase">Preview Tipe</p>
                             <p class="font-bold text-gray-800 dark:text-slate-100 text-sm" id="preview-name">{{ $grainType->name }}</p>
+                            <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5" id="preview-density">
+                                {{ $grainType->bulk_density ?? 524 }} kg/m³ ({{ number_format(($grainType->bulk_density ?? 524) / 1000, 3) }} g/cm³)
+                            </p>
                         </div>
                     </div>
                     <div class="px-2.5 py-1 bg-gray-200/70 dark:bg-slate-700 rounded-full">
@@ -142,14 +173,24 @@
 <script>
     // Live preview functionality
     const nameInput = document.getElementById('name');
+    const densityInput = document.getElementById('bulk_density');
     const previewName = document.getElementById('preview-name');
+    const previewDensity = document.getElementById('preview-density');
     
     function updatePreview() {
         const name = nameInput.value.trim();
         previewName.textContent = name === '' ? '(kosong)' : name;
+
+        const density = parseFloat(densityInput.value);
+        if (!Number.isNaN(density) && density > 0) {
+            previewDensity.textContent = `${density} kg/m³ (${(density / 1000).toFixed(3)} g/cm³)`;
+        } else {
+            previewDensity.textContent = '- kg/m³';
+        }
     }
     
     nameInput.addEventListener('input', updatePreview);
+    densityInput.addEventListener('input', updatePreview);
 </script>
 @endpush
 @endsection

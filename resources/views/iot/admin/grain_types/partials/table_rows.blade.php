@@ -22,6 +22,16 @@
             </div>
         </div>
     </td>
+    <td class="px-6 py-4 whitespace-nowrap">
+        <div class="flex flex-col">
+            <span class="text-sm font-semibold text-gray-800 dark:text-slate-100">
+                {{ $type->bulk_density !== null ? rtrim(rtrim(number_format($type->bulk_density, 2, '.', ''), '0'), '.') : '524' }} kg/m³
+            </span>
+            <span class="text-xs text-gray-400 dark:text-slate-400">
+                {{ number_format($type->bulk_density_g_cm3, 3) }} g/cm³
+            </span>
+        </div>
+    </td>
     {{-- <td class="px-6 py-4 whitespace-nowrap">
         <div class="flex flex-col">
             <div class="flex items-center space-x-1">

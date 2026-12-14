@@ -147,6 +147,113 @@
                         </button>
                     </div>
                 </form>
+
+                {{-- Panel Kalibrasi Eksponensial (Mode B & Mode A) --}}
+                @php
+                    $lowCmLabel = rtrim(rtrim(number_format($profiles['low_cm'], 1, '.', ''), '0'), '.');
+                    $highCmLabel = rtrim(rtrim(number_format($profiles['high_cm'], 1, '.', ''), '0'), '.');
+                    $lowMeterValue = number_format((float) ($profiles['low']->kategoriKedalamanGabah?->meter ?? 0.30), 2, '.', '');
+                    $highMeterValue = number_format((float) ($profiles['high']->kategoriKedalamanGabah?->meter ?? 0.47), 2, '.', '');
+                @endphp
+                <div class="mt-8 pt-8 border-t border-gray-200 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Kalibrasi Kurva Eksponensial (5-Tahap)</h3>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Model <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">Y = (A · e^(B·X)) + C_offset</code> untuk profil tinggi tumpukan dinamis ({{ $lowCmLabel }} cm &amp; {{ $highCmLabel }} cm).
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @foreach ([
+                            $lowCmLabel . ' cm (Rendah)' => ['profile' => $profiles['low'], 'count' => $pointsCount30, 'meter' => $lowMeterValue],
+                            $highCmLabel . ' cm (Tinggi)' => ['profile' => $profiles['high'], 'count' => $pointsCount47, 'meter' => $highMeterValue],
+                        ] as $label => $info)
+                            <div class="p-4 rounded-xl border border-gray-200 bg-gray-50/70 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-semibold text-gray-800">Profil {{ $label }}</span>
+                                    <span class="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
+                                        {{ $info['count'] }} titik aktif
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-xs">
+                                    <div>
+                                        <span class="text-gray-500 block">Param A</span>
+                                        <span class="font-mono font-semibold text-gray-800">{{ number_format($info['profile']->param_a, 2) }}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500 block">Param B</span>
+                                        <span class="font-mono font-semibold text-gray-800">{{ number_format($info['profile']->param_b, 6) }}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500 block">C_offset</span>
+                                        <span class="font-mono font-semibold text-gray-800">{{ number_format($info['profile']->c_offset, 2) }}%</span>
+                                    </div>
+                                </div>
+                                <form method="POST" action="{{ route('iot.client.moisture_calibration.mode_a', $iotPartner->id) }}" class="pt-2">
+                                    @csrf
+                                    <input type="hidden" name="depth_meter" value="{{ $info['meter'] }}">
+                                    <button type="submit"
+                                        {{ $info['count'] < 3 ? 'disabled' : '' }}
+                                        class="w-full px-3 py-2 text-xs font-semibold rounded-lg transition-colors {{ $info['count'] >= 3 ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-500 cursor-not-allowed' }}">
+                                        Hitung Ulang Kurva (Mode A) — {{ $label }}
+                                        @if ($info['count'] < 3)
+                                            (Butuh min. 3 titik)
+                                        @endif
+                                    </button>
+                                </form>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <form method="POST" action="{{ route('iot.client.moisture_calibration.mode_b', $iotPartner->id) }}"
+                        class="p-5 rounded-xl border border-gray-200 bg-white space-y-4">
+                        @csrf
+                        <h4 class="font-semibold text-gray-800 text-sm">Koreksi Cepat 1-Titik (Mode B / Live Trim AR991)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Profil Ketinggian</label>
+                                <select name="depth_meter" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                                    <option value="{{ $highMeterValue }}" selected>{{ $highCmLabel }} cm (Tinggi / Penuh)</option>
+                                    <option value="{{ $lowMeterValue }}">{{ $lowCmLabel }} cm (Rendah)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Alat Ukur AR991</label>
+                                <select name="ar_device" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                                    <option value="AR1" selected>AR1 (+0.55%)</option>
+                                    <option value="AR2">AR2 (-0.55%)</option>
+                                    <option value="NONE">Standar Tengah (0.00%)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Median ADC Terkunci</label>
+                                <input type="number" step="0.01" name="median_adc" value="{{ $latestMedianAdc }}"
+                                    placeholder="Otomatis dari sensor"
+                                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Kadar Air AR Bawah (%)</label>
+                                <input type="number" step="0.1" min="1" max="100" name="ar_bawah[]" required
+                                    placeholder="Contoh: 14.5"
+                                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Kadar Air AR Atas (%) — opsional untuk 30 cm</label>
+                                <input type="number" step="0.1" min="1" max="100" name="ar_atas[]"
+                                    placeholder="Contoh: 14.7"
+                                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit"
+                                class="px-4 py-2 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors">
+                                Simpan &amp; Kirim Mode B ke ESP32
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

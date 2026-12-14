@@ -12,7 +12,9 @@
                 <span class="font-semibold text-gray-800 dark:text-slate-100">
                     {{ $type->name }}
                 </span>
-                <p class="text-xs text-gray-500 dark:text-slate-400">ID: #{{ $type->id }}</p>
+                <p class="text-xs text-gray-500 dark:text-slate-400">
+                    ID: #{{ $type->id }} · Densitas: {{ $type->bulk_density !== null ? rtrim(rtrim(number_format($type->bulk_density, 2, '.', ''), '0'), '.') : '524' }} kg/m³
+                </p>
             </div>
         </div>
         {{-- <div class="text-xs text-gray-500 dark:text-slate-400">

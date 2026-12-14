@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Models\IotPartner;
+use App\Models\MoistureCalibration;
+use App\Models\MoistureCalibrationProfile;
 use App\Models\MoistureCalibrationRequest;
+use App\Models\MoistureCompensation;
 use App\Models\MoistureSensorCalibration;
 use App\Events\MoistureCalibrationEvent;
 use Carbon\Carbon;
@@ -126,6 +129,105 @@ class MoistureCalibrationMqttService
                 'request_id' => $requestId,
                 'calibration_offset' => $calibrationOffset,
                 'status' => 'pending'
+            ]);
+        }
+
+        $this->sendCalibrationCommand($iotPartner, $payload, $request);
+
+        return $request;
+    }
+
+    /**
+     * Send an exponential calibration profile (Mode A or Mode B) to an ESP32 SPR device via MQTT.
+     */
+    public function sendExponentialProfile(
+        IotPartner $iotPartner,
+        MoistureCalibrationProfile $profile,
+        string $action = MoistureCalibrationRequest::ACTION_MODE_B,
+        ?MoistureCompensation $compensation = null,
+        ?MoistureCalibration $calibration = null,
+        ?float $pileHeightCm = null
+    ): ?MoistureCalibrationRequest {
+        $calcService = app(MoistureExponentialCalibrationService::class);
+        $profiles = $calcService->ensureProfilesForPartner($iotPartner);
+
+        $prefix = $action === MoistureCalibrationRequest::ACTION_MODE_A ? 'CALIB_MODEA_' : 'CALIB_MODEB_';
+        $requestId = $prefix . Carbon::now()->format('Ymd_His') . '_' . Str::upper(Str::random(4));
+
+        $depthCm = round((float) ($profile->kategoriKedalamanGabah?->meter ?? 0.47) * 100.0, 2);
+        $effectiveHeightCm = $pileHeightCm !== null
+            ? round($pileHeightCm, 2)
+            : $depthCm;
+
+        $payload = [
+            'request_id' => $requestId,
+            'action' => $action,
+            'timestamp' => Carbon::now()->toIso8601String(),
+            'device_info' => [
+                'iot_device_id' => $iotPartner->iot_device_id,
+                'iot_partner_id' => $iotPartner->id,
+                'expected_device_name' => $iotPartner->iotDevice->device_name ?? '',
+            ],
+            'calibration_info' => [
+                'sensor_type' => 'moisture',
+                'mode' => $action,
+                'tinggi' => $depthCm,
+                'A' => (float) $profile->param_a,
+                'B' => (float) $profile->param_b,
+                'offset' => (float) $profile->c_offset,
+                'calibration_offset' => (float) $profile->c_offset,
+                'height_cm' => $effectiveHeightCm,
+                'profiles' => [
+                    'low' => [
+                        'height_cm' => (float) $profiles['low_cm'],
+                        'A' => (float) $profiles['low']->param_a,
+                        'B' => (float) $profiles['low']->param_b,
+                        'offset' => (float) $profiles['low']->c_offset,
+                    ],
+                    'high' => [
+                        'height_cm' => (float) $profiles['high_cm'],
+                        'A' => (float) $profiles['high']->param_a,
+                        'B' => (float) $profiles['high']->param_b,
+                        'offset' => (float) $profiles['high']->c_offset,
+                    ],
+                ],
+                'unit' => 'percent',
+            ],
+        ];
+
+        $request = MoistureCalibrationRequest::create([
+            'request_id' => $requestId,
+            'iot_partner_id' => $iotPartner->id,
+            'id_kategori_kedalaman_gabah' => $profile->id_kategori_kedalaman_gabah,
+            'moisture_sensor_calibration_id' => null,
+            'action' => $action,
+            'calibration_offset' => (float) $profile->c_offset,
+            'status' => MoistureCalibrationRequest::STATUS_PENDING,
+            'payload' => $payload,
+        ]);
+
+        if ($compensation !== null) {
+            $compensation->update([
+                'moisture_calibration_request_id' => $request->id,
+            ]);
+        }
+
+        if ($calibration !== null) {
+            $calibration->update([
+                'status_calibration' => MoistureCalibration::STATUS_PENDING,
+            ]);
+        }
+
+        if ($iotPartner->client_id) {
+            $this->broadcastNow($iotPartner->client_id, 'calibration_request_created', [
+                'device_id' => $iotPartner->id,
+                'device_name' => $iotPartner->iotDevice->device_name ?? 'Unknown',
+                'request_id' => $requestId,
+                'action' => $action,
+                'calibration_offset' => (float) $profile->c_offset,
+                'param_a' => (float) $profile->param_a,
+                'param_b' => (float) $profile->param_b,
+                'status' => 'pending',
             ]);
         }
 
@@ -313,7 +415,7 @@ class MoistureCalibrationMqttService
             ]);
             
             $request->markAsConfirmed($responseData);
-            
+
             $calibration = $request->moistureSensorCalibration;
             if ($calibration) {
                 if (isset($responseData['calibration_offset'])) {
@@ -324,6 +426,13 @@ class MoistureCalibrationMqttService
                 } else {
                     $calibration->update(['is_success' => true]);
                 }
+            }
+
+            $compensationIds = MoistureCompensation::where('moisture_calibration_request_id', $request->id)
+                ->pluck('id');
+            if ($compensationIds->isNotEmpty()) {
+                MoistureCalibration::whereIn('moisture_compensation_id', $compensationIds)
+                    ->update(['status_calibration' => MoistureCalibration::STATUS_CONFIRMED]);
             }
             
             $iotPartner = $request->iotPartner;
@@ -362,6 +471,13 @@ class MoistureCalibrationMqttService
 
         if ($request->moistureSensorCalibration) {
             $request->moistureSensorCalibration->update(['is_success' => false]);
+        }
+
+        $compensationIds = MoistureCompensation::where('moisture_calibration_request_id', $request->id)
+            ->pluck('id');
+        if ($compensationIds->isNotEmpty()) {
+            MoistureCalibration::whereIn('moisture_compensation_id', $compensationIds)
+                ->update(['status_calibration' => MoistureCalibration::STATUS_FAILED]);
         }
         
         $iotPartner = $request->iotPartner;

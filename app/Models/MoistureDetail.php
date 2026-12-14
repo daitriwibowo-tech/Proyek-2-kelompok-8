@@ -10,13 +10,16 @@ class MoistureDetail extends Model
     protected $table = 'moisture_details';
     
     protected $fillable = [
+        'moisture_detail_package_id',
         'device_pairing_id',
+        'median_adc',
         'moisture_value',
         'date',
         'time'
     ];
     
     protected $casts = [
+        'median_adc' => 'decimal:2',
         'moisture_value' => 'decimal:2',
         'date' => 'date',
         'time' => 'datetime:H:i:s'
@@ -25,6 +28,11 @@ class MoistureDetail extends Model
     public function devicePairing(): BelongsTo
     {
         return $this->belongsTo(DevicePairing::class);
+    }
+
+    public function package(): BelongsTo
+    {
+        return $this->belongsTo(MoistureDetailPackage::class, 'moisture_detail_package_id');
     }
     
     // Accessor untuk formatted datetime

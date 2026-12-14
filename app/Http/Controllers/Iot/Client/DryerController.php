@@ -23,8 +23,13 @@ use App\Models\AirFlowDetail;
 use App\Models\DevicePairing;
 use App\Models\DryerDeviceTargetRequest;
 use App\Models\DryerDeviceTarget;
+use App\Models\IotPartner;
+use App\Models\KategoriKedalamanGabah;
+use App\Models\MoistureCalibrationRequest;
 use App\Services\DryerTargetMqttService;
 use App\Services\DevicePairingMqttService;
+use App\Services\MoistureCalibrationMqttService;
+use App\Services\MoistureExponentialCalibrationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -349,10 +354,32 @@ class DryerController extends Controller
         try {
             $adminDefault = MLModel::getAdminDefault();
 
-            // Calculate grain_length = ((initial_weight / 500) / (length * width)) * 100
+            // Hitung rata-rata tertimbang densitas curah (kg/m3) dari varietas gabah yang dipilih
+            $selectedGrainTypes = GrainType::whereIn('id', $grainTypeIds)->get()->keyBy('id');
+            $weightedDensitySum = 0.0;
+            $percentSum = 0.0;
+
+            foreach ($grainTypesData as $grainId => $composition) {
+                $grain = $selectedGrainTypes->get($grainId);
+                $density = ($grain && $grain->bulk_density > 0)
+                    ? (float) $grain->bulk_density
+                    : GrainType::DEFAULT_BULK_DENSITY_KG_M3;
+                $percent = (float) ($composition['percent_composition'] ?? 0.0);
+
+                if ($percent > 0) {
+                    $weightedDensitySum += $density * $percent;
+                    $percentSum += $percent;
+                }
+            }
+
+            $effectiveBulkDensity = $percentSum > 0
+                ? ($weightedDensitySum / $percentSum)
+                : GrainType::DEFAULT_BULK_DENSITY_KG_M3;
+
+            // Calculate grain_length (cm) = ((initial_weight / bulk_density) / (length * width)) * 100
             $grainLength = null;
             if (!empty($bedDryer->length) && !empty($bedDryer->width) && $bedDryer->length > 0 && $bedDryer->width > 0) {
-                $grainLength = (($request->initial_weight / 500) / ($bedDryer->length * $bedDryer->width)) * 100;
+                $grainLength = (($request->initial_weight / $effectiveBulkDensity) / ($bedDryer->length * $bedDryer->width)) * 100;
             }
 
             // Create dryer (use_token set to true automatically, no token balance check)
@@ -375,6 +402,9 @@ class DryerController extends Controller
 
             // Send target moisture & grain length to devices via MQTT (OUTSIDE DB transaction to prevent lock contention)
             $sendResults = $this->targetMqttService->sendTargetToNeededDevices($dryer);
+
+            // Process PRE Dry remote calibration (Mode B live trim) if submitted
+            $this->processRemoteCalibrationInputs($request, $dryer, 'pre dry');
 
             session()->flash('target_send_results', $sendResults);
             session()->flash('dryer_id', $dryer->id);
@@ -729,6 +759,9 @@ class DryerController extends Controller
             'pic_end' => Auth::id(),
             'actual_duration' => $duration
         ]);
+
+        // Process POST Dry remote calibration (Mode B live trim) if submitted
+        $this->processRemoteCalibrationInputs($request, $dryer, 'post dry');
         
         $message = $newStatus === Dryer::STATUS_COMPLETE 
             ? 'Proses pengeringan berhasil diselesaikan.' 
@@ -763,8 +796,137 @@ class DryerController extends Controller
             'pic_end' => $dryer->pic_end ?? Auth::id()
         ]);
 
+        // Process POST Dry remote calibration (Mode B live trim) if submitted during finalization
+        $this->processRemoteCalibrationInputs($request, $dryer, 'post dry');
+
         return redirect()->route('iot.client.dryers.show', $dryer->id)
             ->with('success', 'Berat akhir berhasil disimpan dan status pengeringan menjadi Selesai.');
+    }
+
+    /**
+     * Process remote SPR calibration inputs (PRE Dry / POST Dry) via Mode B live trim and send via MQTT.
+     */
+    protected function processRemoteCalibrationInputs(Request $request, Dryer $dryer, string $phase): void
+    {
+        $kalibrasi = $request->input('kalibrasi_jarak_jauh');
+        if (!is_array($kalibrasi)) {
+            return;
+        }
+
+        $partnerIds = $kalibrasi['iot_partner_id'] ?? [];
+        $lowers = $kalibrasi['lower'] ?? [];
+        $uppers = $kalibrasi['upper'] ?? [];
+        $arDevices = $kalibrasi['ar_device'] ?? [];
+        $manualAdcs = $kalibrasi['median_adc'] ?? [];
+
+        if (!is_array($partnerIds) || empty($partnerIds)) {
+            return;
+        }
+
+        $client = Auth::user()->client;
+        $calcService = app(MoistureExponentialCalibrationService::class);
+        $calibMqttService = app(MoistureCalibrationMqttService::class);
+
+        $bedDryer = $dryer->bedDryer;
+        $baseAreaM2 = ($bedDryer && $bedDryer->length > 0 && $bedDryer->width > 0)
+            ? ((float) $bedDryer->length * (float) $bedDryer->width)
+            : MoistureExponentialCalibrationService::DEFAULT_BASE_AREA_M2;
+
+        $dryer->loadMissing('grainTypes');
+        $weightedDensitySum = 0.0;
+        $percentSum = 0.0;
+        foreach ($dryer->grainTypes as $grain) {
+            $density = ($grain->bulk_density !== null && $grain->bulk_density > 0)
+                ? (float) $grain->bulk_density
+                : GrainType::DEFAULT_BULK_DENSITY_KG_M3;
+            $percent = (float) ($grain->pivot?->percent_composition ?? 0.0);
+            if ($percent > 0) {
+                $weightedDensitySum += $density * $percent;
+                $percentSum += $percent;
+            }
+        }
+        $effectiveDensityKgM3 = $percentSum > 0
+            ? ($weightedDensitySum / $percentSum)
+            : GrainType::DEFAULT_BULK_DENSITY_KG_M3;
+
+        $heightCm = ($dryer->grain_length !== null && (float) $dryer->grain_length > 0)
+            ? (float) $dryer->grain_length
+            : $calcService->estimateHeightCm((float) $dryer->initial_weight, $effectiveDensityKgM3, $baseAreaM2);
+        $depthMeter = $calcService->resolveClosestDepthMeter($heightCm);
+
+        foreach ($partnerIds as $index => $partnerIdRaw) {
+            if ($partnerIdRaw === null || $partnerIdRaw === '' || !is_numeric($partnerIdRaw)) {
+                continue;
+            }
+
+            $lowerVal = isset($lowers[$index]) && is_numeric($lowers[$index]) ? (float) $lowers[$index] : null;
+            $upperVal = isset($uppers[$index]) && is_numeric($uppers[$index]) ? (float) $uppers[$index] : null;
+
+            if ($lowerVal === null && $upperVal === null) {
+                continue;
+            }
+
+            $iotPartner = IotPartner::where('id', (int) $partnerIdRaw)
+                ->where('client_id', $client->id)
+                ->first();
+
+            if ($iotPartner === null) {
+                continue;
+            }
+
+            $medianAdc = isset($manualAdcs[$index]) && is_numeric($manualAdcs[$index])
+                ? (float) $manualAdcs[$index]
+                : $calcService->resolveLatestMedianAdc($iotPartner);
+
+            if ($medianAdc === null) {
+                Log::warning('Skipping remote Mode B calibration because no live median ADC is available yet.', [
+                    'dryer_id' => $dryer->id,
+                    'iot_partner_id' => $iotPartner->id,
+                    'phase' => $phase,
+                ]);
+                continue;
+            }
+
+            $pairing = DevicePairing::where('iot_partner_id', $iotPartner->id)
+                ->where('bed_dryer_id', $dryer->bed_dryer_id)
+                ->latest('id')
+                ->first();
+
+            $arDevice = isset($arDevices[$index]) && is_string($arDevices[$index]) && $arDevices[$index] !== ''
+                ? $arDevices[$index]
+                : 'AR1';
+
+            try {
+                $result = $calcService->applyModeB(
+                    iotPartner: $iotPartner,
+                    medianAdc: $medianAdc,
+                    bottomReadings: $lowerVal !== null ? [$lowerVal] : [],
+                    topReadings: $upperVal !== null ? [$upperVal] : [],
+                    arDevice: $arDevice,
+                    depthMeter: $depthMeter,
+                    dryerId: $dryer->id,
+                    devicePairingId: $pairing?->id,
+                    userId: Auth::id(),
+                    phase: $phase
+                );
+
+                $calibMqttService->sendExponentialProfile(
+                    iotPartner: $iotPartner,
+                    profile: $result['profile'],
+                    action: MoistureCalibrationRequest::ACTION_MODE_B,
+                    compensation: $result['compensation'],
+                    calibration: $result['calibration'],
+                    pileHeightCm: $heightCm
+                );
+            } catch (\Throwable $e) {
+                Log::error('Failed to apply remote Mode B calibration', [
+                    'dryer_id' => $dryer->id,
+                    'iot_partner_id' => $iotPartner->id,
+                    'phase' => $phase,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
     }
 
     /**

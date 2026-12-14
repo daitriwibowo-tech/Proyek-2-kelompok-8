@@ -276,6 +276,9 @@ Route::name('iot.')->group(function () {
                 Route::get('/realtime-data', [IotMoistureCalibrationController::class, 'getRealtimeData'])->name('realtime.data');
                 Route::get('/create/{iotPartner}', [IotMoistureCalibrationController::class, 'create'])->name('create');
                 Route::post('/store/{iotPartner}', [IotMoistureCalibrationController::class, 'store'])->name('store');
+                Route::get('/profiles/{iotPartner}', [IotMoistureCalibrationController::class, 'getProfiles'])->name('profiles');
+                Route::post('/mode-b/{iotPartner}', [IotMoistureCalibrationController::class, 'storeModeB'])->name('mode_b');
+                Route::post('/mode-a/{iotPartner}', [IotMoistureCalibrationController::class, 'refitModeA'])->name('mode_a');
                 Route::get('/status/{requestId}', [IotMoistureCalibrationController::class, 'checkStatus'])->name('status');
                 Route::post('/cancel/{requestId}', [IotMoistureCalibrationController::class, 'cancelRequest'])->name('cancel');
                 Route::post('/retry/{requestId}', [IotMoistureCalibrationController::class, 'retryRequest'])->name('retry');

@@ -49,9 +49,17 @@ const float OFFSET_SUHU_NTC = 0.0;
 
 // ==================== KONFIGURASI SOIL MOISTURE (PIN 39) ====================
 const int ANALOG_PIN_MOIS = 39;
-// Parameter kalibrasi berdasarkan SPR2 (Ekstrapolasi linear 0% - 13.5%)
-#define DRY_VALUE 2953     // Nilai rata-rata ADC saat seharusnya 0% (SPR2)
-#define WET_VALUE -78     // Nilai ekstrapolasi agar ADC 2414 bernilai 13.5% (SPR2)
+// Baseline 5-Titik Model Eksponensial (PDF SPR2 — ukuran ketinggian bersifat dinamis via variabel)
+#define DRY_VALUE 2953     // Nilai ADC udara bebas (zero check SPR2)
+const double DEFAULT_HEIGHT_LOW_CM = 30.0;
+const double DEFAULT_HEIGHT_HIGH_CM = 47.0;
+const double DEFAULT_A_LOW = 327.0;
+const double DEFAULT_B_LOW = -0.001241;
+const double DEFAULT_OFFSET_LOW = -0.55;
+const double DEFAULT_A_HIGH = 311.4;
+const double DEFAULT_B_HIGH = -0.001317;
+const double DEFAULT_OFFSET_HIGH = -0.55;
+const float  DEFAULT_GRAIN_HEIGHT_CM = 47.0;
 
 // ==================== KONFIGURASI RELAY ====================
 #define RELAY1 26   // KUNING
@@ -105,7 +113,16 @@ String pairedBedDryerId = "";
 String pairedWarehouseId = "";
 String pairedPairingId = "";
 
-float moistureCalibrationOffset = 0.0;
+float moistureCalibrationOffset = -0.55;
+double calHeightLowCm = DEFAULT_HEIGHT_LOW_CM;
+double calHeightHighCm = DEFAULT_HEIGHT_HIGH_CM;
+double calALow = DEFAULT_A_LOW;
+double calBLow = DEFAULT_B_LOW;
+double calOffsetLow = DEFAULT_OFFSET_LOW;
+double calAHigh = DEFAULT_A_HIGH;
+double calBHigh = DEFAULT_B_HIGH;
+double calOffsetHigh = DEFAULT_OFFSET_HIGH;
+float currentGrainHeightCm = DEFAULT_GRAIN_HEIGHT_CM;
 String lastReceivedCalibrationRequestId = "";
 
 float targetMoisture = 12.0;  // DEFAULT TARGET 12%
@@ -151,9 +168,15 @@ float samples5Sec_DHT1Hum[SECONDS_PER_INTERVAL];     // Dibaca 1x per detik
 float samples5Sec_DHT2Temp[SECONDS_PER_INTERVAL];    // Dibaca 1x per detik
 float samples5Sec_DHT2Hum[SECONDS_PER_INTERVAL];     // Dibaca 1x per detik
 float medians5Sec_NTCTemp[SECONDS_PER_INTERVAL];     // Median 1s dari 10 sampel NTC
-float medians5Sec_SoilRaw[SECONDS_PER_INTERVAL];    // Median 1s dari 10 sampel Soil
+float medians5Sec_SoilRaw[SECONDS_PER_INTERVAL];     // Median 1s dari 10 sampel Soil
+int   rawSamples5Sec_Soil[SECONDS_PER_INTERVAL][SAMPLES_PER_SECOND];
+String rawSampleTimes5Sec[SECONDS_PER_INTERVAL];
+float sortedMedians5Sec_Soil[SECONDS_PER_INTERVAL];
+String lastPackageTime = "";
+bool hasRawPackageReady = false;
 
-// Hasil Rata-Rata
+// Hasil Rata-Rata & Median
+float latestMedianAdc = DRY_VALUE;
 float latestRawMoisture = 0.0;
 float latestMoisture = 0.0;
 bool isMoistureValid = false;
@@ -241,6 +264,7 @@ void calibrateSensor();
 
 // Hardware Sensor Functions
 float getNTCTemperatureSample();
+float hitungKadarAirEksponensial(double medianAdc, float* outPureCurve = nullptr);
 String getMoistureStatus(float percentage);
 void displayIndicator(float percentage);
 void setRelayIndicator(float moisture, float target);
@@ -474,6 +498,30 @@ float getAverageFloat(float arr[], int count) {
   return sum / validCount;
 }
 
+float hitungKadarAirEksponensial(double medianAdc, float* outPureCurve) {
+  double lowH = (calHeightLowCm <= calHeightHighCm) ? calHeightLowCm : calHeightHighCm;
+  double highH = (calHeightLowCm <= calHeightHighCm) ? calHeightHighCm : calHeightLowCm;
+  double span = highH - lowH;
+  double minClamp = (lowH < 25.0) ? lowH : 25.0;
+  double maxClamp = (highH > 48.0) ? highH : 48.0;
+
+  double h = constrain((double)currentGrainHeightCm, minClamp, maxClamp);
+  double w = (span > 0.01) ? constrain((h - lowH) / span, 0.0, 1.0) : 1.0;
+
+  double pureLow = calALow * exp(calBLow * medianAdc);
+  double pureHigh = calAHigh * exp(calBHigh * medianAdc);
+  double yLow = pureLow + calOffsetLow;
+  double yHigh = pureHigh + calOffsetHigh;
+
+  double pureInterpolated = pureLow + (w * (pureHigh - pureLow));
+  if (outPureCurve != nullptr) {
+    *outPureCurve = (float)constrain(pureInterpolated, 8.0, 40.0);
+  }
+
+  double yFinal = yLow + (w * (yHigh - yLow));
+  return (float)constrain(yFinal, 8.0, 40.0);
+}
+
 void sampleHardwareSensors100ms() {
   // 1. Sample NTC (Setiap 100 ms)
   samples1Sec_NTCTemp[sampleIndex1Sec] = getNTCTemperatureSample();
@@ -502,6 +550,12 @@ void sampleHardwareSensors100ms() {
     samples5Sec_DHT1Hum[secIndex5Sec]  = lastDHTHum1;
     samples5Sec_DHT2Temp[secIndex5Sec] = lastDHTTemp2;
     samples5Sec_DHT2Hum[secIndex5Sec]  = lastDHTHum2;
+
+    // Simpan 10 raw sample Soil Moisture + waktu ESP32 untuk audit paket 5 detik
+    for (int i = 0; i < SAMPLES_PER_SECOND; i++) {
+      rawSamples5Sec_Soil[secIndex5Sec][i] = samples1Sec_SoilRaw[i];
+    }
+    rawSampleTimes5Sec[secIndex5Sec] = getCurrentTime();
 
     // Hitung Median NTC & Soil (10 sampel 100ms -> 1 median)
     medians5Sec_NTCTemp[secIndex5Sec] = getMedianFloat(samples1Sec_NTCTemp, SAMPLES_PER_SECOND);
@@ -560,17 +614,30 @@ void sampleHardwareSensors100ms() {
         isGrainTempValid = false;
       }
 
-      // Rata-rata Median Soil Moisture Raw 5 Detik
-      float avgSoilRaw = getAverageFloat(medians5Sec_SoilRaw, SECONDS_PER_INTERVAL);
-      if (isnan(avgSoilRaw)) avgSoilRaw = DRY_VALUE;
+      // Urutkan 5 median 1-detik secara ascending & hitung Median Paket 5 Detik
+      for (int i = 0; i < SECONDS_PER_INTERVAL; i++) {
+        sortedMedians5Sec_Soil[i] = medians5Sec_SoilRaw[i];
+      }
+      for (int i = 1; i < SECONDS_PER_INTERVAL; i++) {
+        float key = sortedMedians5Sec_Soil[i];
+        int j = i - 1;
+        while (j >= 0 && sortedMedians5Sec_Soil[j] > key) {
+          sortedMedians5Sec_Soil[j + 1] = sortedMedians5Sec_Soil[j];
+          j--;
+        }
+        sortedMedians5Sec_Soil[j + 1] = key;
+      }
 
-      // Hitung persentase kelembaban berdasarkan rata-rata rawValue (Sesuai kalibrasi SPR2)
-      float persenMoist = (float)(avgSoilRaw - DRY_VALUE) / (WET_VALUE - DRY_VALUE) * 100.0;
-      persenMoist = constrain(persenMoist, 0.0, 100.0);
-      latestRawMoisture = persenMoist;
+      float packageMedianAdc = getMedianFloat(medians5Sec_SoilRaw, SECONDS_PER_INTERVAL);
+      if (isnan(packageMedianAdc)) packageMedianAdc = DRY_VALUE;
+      latestMedianAdc = packageMedianAdc;
+      lastPackageTime = getCurrentTime();
+      hasRawPackageReady = true;
 
-      float calibratedMoist = persenMoist + moistureCalibrationOffset;
-      calibratedMoist = constrain(calibratedMoist, 0.0, 100.0);
+      // Hitung persentase kadar air menggunakan Model Eksponensial + Interpolasi Tinggi (30 cm & 47 cm)
+      float pureMoisture = 0.0;
+      float calibratedMoist = hitungKadarAirEksponensial((double)packageMedianAdc, &pureMoisture);
+      latestRawMoisture = pureMoisture;
       latestMoisture = calibratedMoist;
       isMoistureValid = true;
 
@@ -579,8 +646,8 @@ void sampleHardwareSensors100ms() {
       debugCounter++;
       if (debugCounter >= 5) {
         debugCounter = 0;
-        Serial.printf("📊 SOIL DEBUG (NTC/SOIL MEDIAN 1s, DHT22 1s -> AVG 5s): AvgSoilRaw=%.1f, Moisture=%.2f%%\n", 
-                      avgSoilRaw, latestMoisture);
+        Serial.printf("📊 SOIL DEBUG SPR2 (EXP MODEL h=%.1fcm): MedianADC=%.1f, Pure=%.2f%%, Moisture=%.2f%%\n", 
+                      currentGrainHeightCm, latestMedianAdc, latestRawMoisture, latestMoisture);
       }
 
       // Update Relay Indicator
@@ -1045,9 +1112,16 @@ void handleTargetCommand(String message) {
   targetMoisture = newTargetMoisture;
   currentDryerId = dryerId;
   hasReceivedTarget = true;
+
+  if (doc.containsKey("grain_height_cm") && doc["grain_height_cm"].as<float>() > 0) {
+    double minH = (calHeightLowCm < 25.0) ? calHeightLowCm : 25.0;
+    double maxH = (calHeightHighCm > 48.0) ? calHeightHighCm : 48.0;
+    currentGrainHeightCm = constrain(doc["grain_height_cm"].as<float>(), (float)minH, (float)maxH);
+    saveCalibrationState();
+  }
   
   saveTargetState();
-  Serial.printf("✅ TARGET SAVED: %.2f%%, Dryer: %s\n", newTargetMoisture, dryerId.c_str());
+  Serial.printf("✅ TARGET SAVED: %.2f%%, Height: %.1f cm, Dryer: %s\n", newTargetMoisture, currentGrainHeightCm, dryerId.c_str());
   
   sendTargetResponse(requestId, true, "");
   verificationFailCount = 0;
@@ -1058,7 +1132,7 @@ void handleTargetCommand(String message) {
 void handleCalibrationCommand(String message) {
   Serial.println("\n🔧 PROCESSING CALIBRATION COMMAND");
   
-  DynamicJsonDocument doc(1024);
+  DynamicJsonDocument doc(2048);
   DeserializationError error = deserializeJson(doc, message);
   if (error) {
     sendCalibrationResponse("", false, "Invalid JSON format", 0);
@@ -1067,7 +1141,7 @@ void handleCalibrationCommand(String message) {
   
   String requestId = doc["request_id"] | "";
   String action = doc["action"] | "";
-  if (action != "calibrate_moisture") return;
+  if (action != "calibrate_moisture" && action != "mode_b" && action != "mode_a") return;
   
   if (requestId.length() > 0 && lastReceivedCalibrationRequestId == requestId) return;
   if (requestId.length() > 0) lastReceivedCalibrationRequestId = requestId;
@@ -1088,24 +1162,81 @@ void handleCalibrationCommand(String message) {
     return;
   }
   
-  String sensorType = calibrationInfo["sensor_type"] | "";
-  float newOffset = calibrationInfo["calibration_offset"] | 0.0;
-  
+  String sensorType = calibrationInfo["sensor_type"] | "moisture";
   if (sensorType != "moisture") {
     sendCalibrationResponse(requestId, false, "Unsupported sensor type: " + sensorType, 0);
     return;
   }
-  
-  if (newOffset < -50 || newOffset > 50) {
-    sendCalibrationResponse(requestId, false, "Offset out of range", 0);
-    return;
+
+  float appliedOffset = moistureCalibrationOffset;
+
+  if (action == "mode_a" || action == "mode_b") {
+    if (calibrationInfo.containsKey("profiles")) {
+      JsonObject profLow = calibrationInfo["profiles"]["low"];
+      if (profLow.isNull()) profLow = calibrationInfo["profiles"]["30"];
+      if (!profLow.isNull()) {
+        if (profLow.containsKey("height_cm")) calHeightLowCm = profLow["height_cm"].as<double>();
+        if (profLow.containsKey("A")) calALow = profLow["A"].as<double>();
+        if (profLow.containsKey("B")) calBLow = profLow["B"].as<double>();
+        if (profLow.containsKey("offset")) calOffsetLow = profLow["offset"].as<double>();
+      }
+
+      JsonObject profHigh = calibrationInfo["profiles"]["high"];
+      if (profHigh.isNull()) profHigh = calibrationInfo["profiles"]["47"];
+      if (!profHigh.isNull()) {
+        if (profHigh.containsKey("height_cm")) calHeightHighCm = profHigh["height_cm"].as<double>();
+        if (profHigh.containsKey("A")) calAHigh = profHigh["A"].as<double>();
+        if (profHigh.containsKey("B")) calBHigh = profHigh["B"].as<double>();
+        if (profHigh.containsKey("offset")) calOffsetHigh = profHigh["offset"].as<double>();
+      }
+    } else if (calibrationInfo.containsKey("A") && calibrationInfo.containsKey("B")) {
+      double tinggi = calibrationInfo["tinggi"] | calHeightHighCm;
+      double midHeight = (calHeightLowCm + calHeightHighCm) / 2.0;
+      double newA = calibrationInfo["A"].as<double>();
+      double newB = calibrationInfo["B"].as<double>();
+      double newOff = calibrationInfo.containsKey("offset")
+          ? calibrationInfo["offset"].as<double>()
+          : (double)(calibrationInfo["calibration_offset"] | 0.0);
+
+      if (tinggi <= midHeight) {
+        calHeightLowCm = tinggi;
+        calALow = newA;
+        calBLow = newB;
+        calOffsetLow = newOff;
+      } else {
+        calHeightHighCm = tinggi;
+        calAHigh = newA;
+        calBHigh = newB;
+        calOffsetHigh = newOff;
+      }
+    }
+
+    if (calibrationInfo.containsKey("height_cm")) {
+      double maxH = (calHeightHighCm > 48.0) ? calHeightHighCm : 48.0;
+      double minH = (calHeightLowCm < 25.0) ? calHeightLowCm : 25.0;
+      currentGrainHeightCm = constrain(calibrationInfo["height_cm"].as<float>(), (float)minH, (float)maxH);
+    }
+
+    double midHeight = (calHeightLowCm + calHeightHighCm) / 2.0;
+    appliedOffset = ((double)currentGrainHeightCm <= midHeight) ? (float)calOffsetLow : (float)calOffsetHigh;
+    moistureCalibrationOffset = appliedOffset;
+  } else {
+    float newOffset = calibrationInfo["calibration_offset"] | 0.0;
+    if (newOffset < -50 || newOffset > 50) {
+      sendCalibrationResponse(requestId, false, "Offset out of range", 0);
+      return;
+    }
+    moistureCalibrationOffset = newOffset;
+    calOffsetLow = (double)newOffset;
+    calOffsetHigh = (double)newOffset;
+    appliedOffset = newOffset;
   }
   
-  moistureCalibrationOffset = newOffset;
   saveCalibrationState();
-  Serial.printf("✅ CALIBRATION SAVED: offset %.2f\n", newOffset);
+  Serial.printf("✅ CALIBRATION SAVED (%s): low(%.1fcm)[A=%.2f, B=%.6f, off=%.2f] | high(%.1fcm)[A=%.2f, B=%.6f, off=%.2f] | h=%.1fcm\n",
+                action.c_str(), calHeightLowCm, calALow, calBLow, calOffsetLow, calHeightHighCm, calAHigh, calBHigh, calOffsetHigh, currentGrainHeightCm);
   
-  sendCalibrationResponse(requestId, true, "", newOffset);
+  sendCalibrationResponse(requestId, true, "", appliedOffset);
   verificationFailCount = 0;
 }
 
@@ -1393,21 +1524,49 @@ void sendSensorDataPeriodic() {
   
   String sensorTopic = sensorTopicPrefix + "/" + pairedPairingId;
   
-  DynamicJsonDocument doc(512);
+  DynamicJsonDocument doc(2048);
   
   doc["device_id"] = device_id;
   doc["date"] = getCurrentDate();
   doc["time"] = getCurrentTime();
   
-  // 1. Kelembaban Gabah/Tanah (dengan Kalibrasi)
+  // 1. Kelembaban Gabah/Tanah (Model Eksponensial + Median ADC + Paket Audit 5 Detik)
   if (isMoistureValid && !isnan(latestMoisture)) {
     doc["moisture"] = round(latestMoisture * 100.0) / 100.0;
     doc["moisture_raw"] = round(latestRawMoisture * 100.0) / 100.0;
+    doc["median_adc"] = round(latestMedianAdc * 100.0) / 100.0;
   } else {
     doc["moisture"] = nullptr;
     doc["moisture_raw"] = nullptr;
+    doc["median_adc"] = nullptr;
   }
   doc["moisture_offset"] = moistureCalibrationOffset;
+  doc["grain_height_cm"] = round(currentGrainHeightCm * 10.0) / 10.0;
+
+  if (hasRawPackageReady) {
+    JsonObject sortedObj = doc.createNestedObject("sorted_medians");
+    JsonArray sortedArr = sortedObj.createNestedArray("sorted_adc");
+    for (int i = 0; i < SECONDS_PER_INTERVAL; i++) {
+      if (!isnan(sortedMedians5Sec_Soil[i])) {
+        sortedArr.add(round(sortedMedians5Sec_Soil[i] * 100.0) / 100.0);
+      }
+    }
+    sortedObj["time"] = lastPackageTime;
+
+    JsonArray rawSamplesArr = doc.createNestedArray("raw_samples");
+    for (int s = 0; s < SECONDS_PER_INTERVAL; s++) {
+      JsonObject secObj = rawSamplesArr.createNestedObject();
+      JsonArray adcArr = secObj.createNestedArray("adc");
+      for (int k = 0; k < SAMPLES_PER_SECOND; k++) {
+        if (rawSamples5Sec_Soil[s][k] >= 0) {
+          adcArr.add(rawSamples5Sec_Soil[s][k]);
+        } else {
+          adcArr.add(nullptr);
+        }
+      }
+      secObj["time"] = rawSampleTimes5Sec[s];
+    }
+  }
 
   // 2. Suhu Gabah (NTC Pin 36)
   if (isGrainTempValid && !isnan(latestGrainTemp)) {
@@ -1544,10 +1703,28 @@ void loadPairingState() {
 
 void saveCalibrationState() {
   preferences.putFloat("moisture_offset", moistureCalibrationOffset);
+  preferences.putDouble("cal_h_low", calHeightLowCm);
+  preferences.putDouble("cal_h_high", calHeightHighCm);
+  preferences.putDouble("cal_a_low", calALow);
+  preferences.putDouble("cal_b_low", calBLow);
+  preferences.putDouble("cal_off_low", calOffsetLow);
+  preferences.putDouble("cal_a_high", calAHigh);
+  preferences.putDouble("cal_b_high", calBHigh);
+  preferences.putDouble("cal_off_high", calOffsetHigh);
+  preferences.putFloat("grain_h_cm", currentGrainHeightCm);
 }
 
 void loadCalibrationState() {
-  moistureCalibrationOffset = preferences.getFloat("moisture_offset", 0.0);
+  calHeightLowCm = preferences.getDouble("cal_h_low", DEFAULT_HEIGHT_LOW_CM);
+  calHeightHighCm = preferences.getDouble("cal_h_high", DEFAULT_HEIGHT_HIGH_CM);
+  calALow = preferences.getDouble("cal_a_low", DEFAULT_A_LOW);
+  calBLow = preferences.getDouble("cal_b_low", DEFAULT_B_LOW);
+  calOffsetLow = preferences.getDouble("cal_off_low", DEFAULT_OFFSET_LOW);
+  calAHigh = preferences.getDouble("cal_a_high", DEFAULT_A_HIGH);
+  calBHigh = preferences.getDouble("cal_b_high", DEFAULT_B_HIGH);
+  calOffsetHigh = preferences.getDouble("cal_off_high", DEFAULT_OFFSET_HIGH);
+  currentGrainHeightCm = preferences.getFloat("grain_h_cm", DEFAULT_GRAIN_HEIGHT_CM);
+  moistureCalibrationOffset = preferences.getFloat("moisture_offset", (float)DEFAULT_OFFSET_HIGH);
 }
 
 void saveTargetState() {

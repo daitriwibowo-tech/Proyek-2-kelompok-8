@@ -6,6 +6,8 @@ use App\Models\DevicePairing;
 use App\Models\Dryer;
 use App\Models\DryerDetail;
 use App\Models\MoistureDetail;
+use App\Models\MoistureDetailPackage;
+use App\Models\MoistureRawSample;
 use App\Models\GrainTemperatureDetail;
 use App\Models\RoomTemperatureDetail;
 use App\Models\InletTemperatureDetail;
@@ -117,6 +119,19 @@ class SensorDataService
             $bedDryer = $devicePairing->bedDryer;
             $activeDryer = $bedDryer?->activeDryer;
 
+            // Simpan paket raw ADC (jika dikirim ESP32) meskipun sesi dryer belum aktif,
+            // agar kalibrasi PRE Dry sebelum pengeringan selalu memiliki Median ADC terbaru.
+            $moisturePackage = null;
+            if (in_array($iotTypeName, ['spr', 'Spr', 'Sensor All-in-One'], true)) {
+                $moisturePackage = $this->saveMoistureAdcPackage(
+                    (int) $devicePairing->id,
+                    $activeDryer?->id,
+                    $data,
+                    $date,
+                    $time
+                );
+            }
+
             if (!$activeDryer) {
                 return;
             }
@@ -127,7 +142,15 @@ class SensorDataService
             }
 
             // Simpan data raw sensor dengan LOCK untuk mencegah duplicate
-            $this->saveRawSensorData($devicePairing->id, $iotPartnerId, $iotTypeName, $data, $date, $time);
+            $this->saveRawSensorData(
+                $devicePairing->id,
+                $iotPartnerId,
+                $iotTypeName,
+                $data,
+                $date,
+                $time,
+                $moisturePackage
+            );
 
             // Update dryer_detail dengan LOCK
             $this->updateDryerDetail($activeDryer, $bedDryer, $date, $time);
@@ -140,15 +163,138 @@ class SensorDataService
         }
     }
 
-    protected function saveRawSensorData($devicePairingId, $iotPartnerId, $iotTypeName, $data, $date, $time)
-    {
+    protected function saveMoistureAdcPackage(
+        int $devicePairingId,
+        ?int $dryerId,
+        array $data,
+        string $date,
+        string $time
+    ): ?MoistureDetailPackage {
+        $medianAdcRaw = $data['median_adc'] ?? $data['package_median_adc'] ?? null;
+        $hasSortedMedians = isset($data['sorted_medians']) && is_array($data['sorted_medians']);
+        $hasRawSamples = isset($data['raw_samples']) && is_array($data['raw_samples']);
+
+        if (($medianAdcRaw === null || !is_numeric($medianAdcRaw)) && !$hasSortedMedians && !$hasRawSamples) {
+            return null;
+        }
+
+        $calcService = app(MoistureExponentialCalibrationService::class);
+        $serverTime = Carbon::now()->format('H:i:s');
+
+        $sortedAdcList = [];
+        $espPackageTime = $data['time'] ?? $time;
+
+        if ($hasSortedMedians) {
+            if (isset($data['sorted_medians']['sorted_adc']) && is_array($data['sorted_medians']['sorted_adc'])) {
+                $sortedAdcList = $data['sorted_medians']['sorted_adc'];
+                $espPackageTime = $data['sorted_medians']['time'] ?? $espPackageTime;
+            } elseif (array_is_list($data['sorted_medians'])) {
+                $sortedAdcList = $data['sorted_medians'];
+            }
+        }
+
+        $packageMedianAdc = is_numeric($medianAdcRaw)
+            ? round((float) $medianAdcRaw, 2)
+            : $calcService->calculateMedian($sortedAdcList);
+
+        if ($packageMedianAdc === null) {
+            return null;
+        }
+
+        return DB::transaction(function () use (
+            $devicePairingId,
+            $dryerId,
+            $date,
+            $serverTime,
+            $sortedAdcList,
+            $espPackageTime,
+            $packageMedianAdc,
+            $hasRawSamples,
+            $data,
+            $calcService
+        ): MoistureDetailPackage {
+            $package = MoistureDetailPackage::create([
+                'device_pairing_id' => $devicePairingId,
+                'dryer_id' => $dryerId,
+                'date' => $date,
+                'time' => $serverTime,
+                'sorted_medians' => [
+                    'sorted_adc' => array_values($sortedAdcList),
+                    'time' => (string) $espPackageTime,
+                ],
+                'package_median_adc' => $packageMedianAdc,
+            ]);
+
+            if ($hasRawSamples) {
+                foreach ($data['raw_samples'] as $sampleBlock) {
+                    if (!is_array($sampleBlock)) {
+                        continue;
+                    }
+
+                    $adcValues = isset($sampleBlock['adc']) && is_array($sampleBlock['adc'])
+                        ? $sampleBlock['adc']
+                        : (array_is_list($sampleBlock) ? $sampleBlock : []);
+
+                    if (empty($adcValues)) {
+                        continue;
+                    }
+
+                    $espSampleTime = isset($sampleBlock['time']) ? (string) $sampleBlock['time'] : (string) $espPackageTime;
+                    $validCount = 0;
+
+                    foreach ($adcValues as $val) {
+                        if ($val !== null && is_numeric($val) && (float) $val >= 0) {
+                            $validCount++;
+                        }
+                    }
+
+                    $sampleMedian = isset($sampleBlock['median']) && is_numeric($sampleBlock['median'])
+                        ? round((float) $sampleBlock['median'], 2)
+                        : $calcService->calculateMedian($adcValues);
+
+                    MoistureRawSample::create([
+                        'moisture_detail_package_id' => $package->id,
+                        'device_pairing_id' => $devicePairingId,
+                        'date' => $date,
+                        'time' => $serverTime,
+                        'raw_adc_samples' => [
+                            'adc' => array_values($adcValues),
+                            'time' => $espSampleTime,
+                        ],
+                        'adc_median' => $sampleMedian,
+                        'valid_sample_count' => $validCount,
+                    ]);
+                }
+            }
+
+            return $package;
+        });
+    }
+
+    protected function saveRawSensorData(
+        $devicePairingId,
+        $iotPartnerId,
+        $iotTypeName,
+        $data,
+        $date,
+        $time,
+        ?MoistureDetailPackage $moisturePackage = null
+    ) {
         // Gunakan DB transaction untuk konsistensi
-        DB::transaction(function () use ($devicePairingId, $iotPartnerId, $iotTypeName, $data, $date, $time) {
+        DB::transaction(function () use ($devicePairingId, $iotPartnerId, $iotTypeName, $data, $date, $time, $moisturePackage) {
             // For Spr / Sensor All-in-One - GUNAKAN UPSERT dengan lock
             if (in_array($iotTypeName, ['spr', 'Spr', 'Sensor All-in-One'])) {
                 $moistureVal = (isset($data['moisture']) && is_numeric($data['moisture']) && (float)$data['moisture'] > 0)
                     ? (float) $data['moisture']
                     : null;
+
+                $moisturePayload = ['moisture_value' => $moistureVal];
+                if ($moisturePackage !== null) {
+                    $moisturePayload['moisture_detail_package_id'] = $moisturePackage->id;
+                    $moisturePayload['median_adc'] = $moisturePackage->package_median_adc;
+                } elseif (isset($data['median_adc']) && is_numeric($data['median_adc'])) {
+                    $moisturePayload['median_adc'] = round((float) $data['median_adc'], 2);
+                }
 
                 MoistureDetail::updateOrCreate(
                     [
@@ -156,7 +302,7 @@ class SensorDataService
                         'date' => $date,
                         'time' => $time
                     ],
-                    ['moisture_value' => $moistureVal]
+                    $moisturePayload
                 );
 
                 $grainTempVal = (isset($data['grain_temperature']) && is_numeric($data['grain_temperature']) && (float)$data['grain_temperature'] > 0)

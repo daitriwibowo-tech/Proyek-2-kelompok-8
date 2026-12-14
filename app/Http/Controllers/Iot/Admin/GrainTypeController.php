@@ -46,6 +46,7 @@ class GrainTypeController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:grain_types',
+            'bulk_density' => 'required|numeric|min:100|max:2000',
         ]);
 
         $grainType = GrainType::create($validated);
@@ -68,6 +69,7 @@ class GrainTypeController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:grain_types,name,' . $grainType->id,
+            'bulk_density' => 'required|numeric|min:100|max:2000',
         ]);
 
         $grainType->update($validated);

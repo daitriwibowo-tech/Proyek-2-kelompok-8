@@ -379,7 +379,7 @@ class DryerTargetMqttService
     {
         $expectedDeviceName = $iotPartner->iotDevice->device_name ?? '';
         
-        return array_merge([
+        $payload = array_merge([
             'request_id' => null,
             'action' => 'set_target',
             'target_moisture' => (float) $dryer->target_moisture,
@@ -392,6 +392,12 @@ class DryerTargetMqttService
                 'expected_device_name' => $expectedDeviceName
             ]
         ], $additionalData);
+
+        if ($dryer->grain_length !== null && (float) $dryer->grain_length > 0) {
+            $payload['grain_height_cm'] = round((float) $dryer->grain_length, 2);
+        }
+
+        return $payload;
     }
 
     /**

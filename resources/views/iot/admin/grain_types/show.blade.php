@@ -38,9 +38,20 @@
         </div>
 
         <div class="p-6 space-y-4">
-            <div class="bg-slate-50/80 dark:bg-slate-700/40 rounded-2xl p-4 border border-gray-200/80 dark:border-slate-700/60">
-                <p class="text-xs text-gray-400 dark:text-slate-400 font-semibold uppercase">Nama Tipe Gabah</p>
-                <p class="text-xl font-bold text-gray-800 dark:text-slate-100 mt-1">{{ $grainType->name }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-slate-50/80 dark:bg-slate-700/40 rounded-2xl p-4 border border-gray-200/80 dark:border-slate-700/60">
+                    <p class="text-xs text-gray-400 dark:text-slate-400 font-semibold uppercase">Nama Tipe Gabah</p>
+                    <p class="text-xl font-bold text-gray-800 dark:text-slate-100 mt-1">{{ $grainType->name }}</p>
+                </div>
+                <div class="bg-slate-50/80 dark:bg-slate-700/40 rounded-2xl p-4 border border-gray-200/80 dark:border-slate-700/60">
+                    <p class="text-xs text-gray-400 dark:text-slate-400 font-semibold uppercase">Densitas Curah (Bulk Density)</p>
+                    <p class="text-xl font-bold text-gray-800 dark:text-slate-100 mt-1">
+                        {{ $grainType->bulk_density !== null ? rtrim(rtrim(number_format($grainType->bulk_density, 2, '.', ''), '0'), '.') : '524' }} kg/m³
+                    </p>
+                    <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                        {{ number_format($grainType->bulk_density_g_cm3, 3) }} g/cm³
+                    </p>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -13,7 +13,10 @@ class MoistureCalibrationRequest extends Model
     protected $fillable = [
         'request_id',
         'iot_partner_id',
+        'id_kategori_kedalaman_gabah',
         'moisture_sensor_calibration_id',
+        'action',
+        'calibration_offset',
         'status',
         'payload',
         'response',
@@ -25,12 +28,19 @@ class MoistureCalibrationRequest extends Model
     ];
 
     protected $casts = [
+        'calibration_offset' => 'float',
         'payload' => 'array',
         'response' => 'array',
         'sent_at' => 'datetime',
         'confirmed_at' => 'datetime',
         'timeout_at' => 'datetime'
     ];
+
+    public const ACTION_MODE_A = 'mode_a';
+
+    public const ACTION_MODE_B = 'mode_b';
+
+    public const ACTION_LEGACY_OFFSET = 'calibrate_moisture';
 
     const STATUS_PENDING = 'pending';
     const STATUS_SENT = 'sent';
@@ -44,19 +54,28 @@ class MoistureCalibrationRequest extends Model
         return $this->belongsTo(IotPartner::class, 'iot_partner_id');
     }
 
+    public function kategoriKedalamanGabah(): BelongsTo
+    {
+        return $this->belongsTo(KategoriKedalamanGabah::class, 'id_kategori_kedalaman_gabah');
+    }
+
     public function moistureSensorCalibration(): BelongsTo
     {
         return $this->belongsTo(MoistureSensorCalibration::class, 'moisture_sensor_calibration_id');
     }
 
-    public function getCalibrationOffsetAttribute(): ?float
+    public function getCalibrationOffsetAttribute($value): ?float
     {
+        if ($value !== null) {
+            return (float) $value;
+        }
+
         return $this->moistureSensorCalibration ? (float) $this->moistureSensorCalibration->calibration_offset : null;
     }
 
-    public function getActionAttribute(): string
+    public function getActionAttribute($value): string
     {
-        return 'calibrate_moisture';
+        return is_string($value) && $value !== '' ? $value : self::ACTION_LEGACY_OFFSET;
     }
 
     public function isPending(): bool
