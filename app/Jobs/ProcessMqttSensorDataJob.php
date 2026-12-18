@@ -44,7 +44,7 @@ class ProcessMqttSensorDataJob implements ShouldQueue
         DeviceStatusService $deviceStatusService
     ): void {
         try {
-            // 1. Process sensor data in main service (saves to detail tables & updates dryer status)
+            // 1. Process sensor data in main service (saves to detail tables, updates device status & dryer status)
             $sensorDataService->processSensorData(
                 $this->iotTypeName,
                 $this->iotDeviceId,
@@ -53,10 +53,7 @@ class ProcessMqttSensorDataJob implements ShouldQueue
                 $this->data
             );
 
-            // 2. Update device status & last seen timestamp
-            $deviceStatusService->processSensorDataForStatus($this->iotPartnerId, $this->data);
-
-            // 3. Process realtime sensor saver (ensures raw data & WebSocket broadcasts for active dryers)
+            // 2. Process realtime sensor saver (ensures raw data & WebSocket broadcasts for active dryers)
             RealtimeSensorSaver::save(
                 $this->devicePairingId,
                 $this->iotTypeName,

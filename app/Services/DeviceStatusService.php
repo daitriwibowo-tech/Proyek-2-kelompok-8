@@ -110,20 +110,11 @@ class DeviceStatusService
      */
     protected function scheduleOfflineCheck(IotPartner $iotPartner, Carbon $lastSeenTime): void
     {
-        // Gunakan sleep sederhana (untuk development)
-        // Untuk production, gunakan queue job
-        $timeoutSeconds = self::TIMEOUT_SECONDS;
-        
-        // Simpan di database last_seen untuk dibandingkan nanti
+        // Simpan di database last_seen untuk dibandingkan oleh offline sweeper / isOnline()
+        // Hindari sleep() di afterResponse() karena memblokir queue worker selama 5-10 detik per pesan sensor
         $iotPartner->update([
             'last_seen_at' => $lastSeenTime
         ]);
-        
-        // Dispatch job untuk check offline
-        dispatch(function() use ($iotPartner, $lastSeenTime, $timeoutSeconds) {
-            sleep($timeoutSeconds); // Tunggu 3 detik
-            $this->checkAndSetOffline($iotPartner->id, $lastSeenTime);
-        })->afterResponse();
     }
     
     /**

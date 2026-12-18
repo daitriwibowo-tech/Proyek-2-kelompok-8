@@ -1141,6 +1141,8 @@ class DryerController extends Controller
 
             return [
                 'id' => $inst->id,
+                'iot_partner_id' => $partner->id,
+                'iot_device_id' => $device->id,
                 'device_name' => $device->device_name ?? 'Unknown',
                 'iot_type_name' => $iotTypeName,
                 'calibration_offset' => $calibrationOffset,
@@ -1432,7 +1434,7 @@ class DryerController extends Controller
             // Build data dari moisture sebagai base
             $sensorData = [];
             foreach ($moistureData as $item) {
-                $key = $item->date . ' ' . $item->time;
+                $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                 $sensorData[$key] = [
                     'date' => $this->formatDate($item->date),
                     'time' => $this->formatTime($item->time),
@@ -1467,7 +1469,7 @@ class DryerController extends Controller
                     ->get();
 
                 foreach ($grainTempData as $item) {
-                    $key = $item->date . ' ' . $item->time;
+                    $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                     if (isset($sensorData[$key])) {
                         $sensorData[$key]['grain_temperature'] = $item->grain_temperature_value;
                     }
@@ -1495,7 +1497,7 @@ class DryerController extends Controller
                     ->get();
 
                 foreach ($roomTempData as $item) {
-                    $key = $item->date . ' ' . $item->time;
+                    $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                     if (isset($sensorData[$key])) {
                         $sensorData[$key]['room_temperature'] = $item->room_temperature_value;
                     }
@@ -1523,7 +1525,7 @@ class DryerController extends Controller
                     ->get();
 
                 foreach ($roomHumidityData as $item) {
-                    $key = $item->date . ' ' . $item->time;
+                    $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                     if (isset($sensorData[$key])) {
                         $sensorData[$key]['room_humidity'] = $item->room_humidity_value;
                     }
@@ -1578,7 +1580,7 @@ class DryerController extends Controller
             // Build data dari burner sebagai base
             $sensorData = [];
             foreach ($burnerData as $item) {
-                $key = $item->date . ' ' . $item->time;
+                $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                 $sensorData[$key] = [
                     'date' => $this->formatDate($item->date),
                     'time' => $this->formatTime($item->time),
@@ -1616,7 +1618,7 @@ class DryerController extends Controller
                     ->get();
 
                 foreach ($inletHumidityData as $item) {
-                    $key = $item->date . ' ' . $item->time;
+                    $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                     if (isset($sensorData[$key])) {
                         $sensorData[$key]['inlet_humidity'] = $item->inlet_humidity_value;
                     }
@@ -1643,7 +1645,7 @@ class DryerController extends Controller
                     ->get();
 
                 foreach ($agitatorData as $item) {
-                    $key = $item->date . ' ' . $item->time;
+                    $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                     if (isset($sensorData[$key])) {
                         $sensorData[$key]['agitator_value'] = $item->agitator_value;
                         $sensorData[$key]['agitator_status'] = $item->agitator_status;
@@ -1671,7 +1673,7 @@ class DryerController extends Controller
                     ->get();
 
                 foreach ($blowerData as $item) {
-                    $key = $item->date . ' ' . $item->time;
+                    $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                     if (isset($sensorData[$key])) {
                         $sensorData[$key]['blower_value'] = $item->blower_value;
                         $sensorData[$key]['blower_status'] = $item->blower_status;
@@ -1699,7 +1701,7 @@ class DryerController extends Controller
                     ->get();
 
                 foreach ($airFlowData as $item) {
-                    $key = $item->date . ' ' . $item->time;
+                    $key = $this->formatDate($item->date) . ' ' . $this->formatTime($item->time);
                     if (isset($sensorData[$key])) {
                         $sensorData[$key]['air_flow_value'] = $item->air_flow_value;
                     }
@@ -2937,25 +2939,28 @@ class DryerController extends Controller
 
             $sensorData = [];
             foreach ($moistureData as $item) {
+                $itemDate = $this->formatDate($item->date);
+                $itemTime = $this->formatTime($item->time);
+
                 // Get other data for the EXACT same timestamp dalam batasan session
                 $grainTemp = GrainTemperatureDetail::where('device_pairing_id', $devicePairingId)
-                    ->where('date', $item->date)
-                    ->where('time', $item->time)
+                    ->where('date', $itemDate)
+                    ->where('time', $itemTime)
                     ->first();
 
                 $roomTemp = RoomTemperatureDetail::where('device_pairing_id', $devicePairingId)
-                    ->where('date', $item->date)
-                    ->where('time', $item->time)
+                    ->where('date', $itemDate)
+                    ->where('time', $itemTime)
                     ->first();
 
                 $roomHumidity = RoomHumidityDetail::where('device_pairing_id', $devicePairingId)
-                    ->where('date', $item->date)
-                    ->where('time', $item->time)
+                    ->where('date', $itemDate)
+                    ->where('time', $itemTime)
                     ->first();
 
                 $sensorData[] = [
-                    'date' => $this->formatDate($item->date),
-                    'time' => $this->formatTime($item->time),
+                    'date' => $itemDate,
+                    'time' => $itemTime,
                     'moisture' => $item->moisture_value,
                     'grain_temperature' => $grainTemp?->grain_temperature_value,
                     'room_temperature' => $roomTemp?->room_temperature_value,
@@ -2999,30 +3004,33 @@ class DryerController extends Controller
 
             $sensorData = [];
             foreach ($burnerData as $item) {
+                $itemDate = $this->formatDate($item->date);
+                $itemTime = $this->formatTime($item->time);
+
                 // Get other sensor details for the EXACT same timestamp
                 $agitator = AgitatorDetail::where('device_pairing_id', $devicePairingId)
-                    ->where('date', $item->date)
-                    ->where('time', $item->time)
+                    ->where('date', $itemDate)
+                    ->where('time', $itemTime)
                     ->first();
 
                 $inletHumidity = InletHumidityDetail::where('device_pairing_id', $devicePairingId)
-                    ->where('date', $item->date)
-                    ->where('time', $item->time)
+                    ->where('date', $itemDate)
+                    ->where('time', $itemTime)
                     ->first();
 
                 $blower = BlowerDetail::where('device_pairing_id', $devicePairingId)
-                    ->where('date', $item->date)
-                    ->where('time', $item->time)
+                    ->where('date', $itemDate)
+                    ->where('time', $itemTime)
                     ->first();
 
                 $airFlow = AirFlowDetail::where('device_pairing_id', $devicePairingId)
-                    ->where('date', $item->date)
-                    ->where('time', $item->time)
+                    ->where('date', $itemDate)
+                    ->where('time', $itemTime)
                     ->first();
 
                 $sensorData[] = [
-                    'date' => $this->formatDate($item->date),
-                    'time' => $this->formatTime($item->time),
+                    'date' => $itemDate,
+                    'time' => $itemTime,
                     'moisture' => null,
                     'grain_temperature' => null,
                     'room_temperature' => null,

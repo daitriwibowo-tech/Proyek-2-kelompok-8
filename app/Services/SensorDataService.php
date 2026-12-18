@@ -605,7 +605,6 @@ class SensorDataService
         
         foreach ($devicePairings as $pairing) {
             $iotTypeName = $pairing->iotPartner->iotDevice->iotType->name ?? '';
-            $deviceId = $pairing->id;
             $devicePairingId = $pairing->iotPartner?->devicePairing?->id ?? $pairing->id;
             
             if (in_array($iotTypeName, ['spr', 'Spr', 'Sensor All-in-One'])) {
@@ -614,19 +613,12 @@ class SensorDataService
                 $roomTemp = $this->getLatestSensorRecord(RoomTemperatureDetail::class, $devicePairingId, $date, $time);
                 $roomHumidity = $this->getLatestSensorRecord(RoomHumidityDetail::class, $devicePairingId, $date, $time);
                 
-                $dataArr = [
+                $deviceSensorData[$devicePairingId] = [
                     'moisture' => $moisture?->moisture_value,
                     'grain_temperature' => $grainTemp?->grain_temperature_value,
                     'room_temperature' => $roomTemp?->room_temperature_value,
                     'room_humidity' => $roomHumidity?->room_humidity_value,
                 ];
-                $deviceSensorData[$deviceId] = $dataArr;
-                if ($pairing->iot_partner_id) {
-                    $deviceSensorData[$pairing->iot_partner_id] = $dataArr;
-                }
-                if ($pairing->iotPartner?->iot_device_id) {
-                    $deviceSensorData[$pairing->iotPartner->iot_device_id] = $dataArr;
-                }
             } elseif (in_array($iotTypeName, ['spha', 'Spha', 'burner', 'Burner'])) {
                 $burnerTemp = $this->getLatestSensorRecord(InletTemperatureDetail::class, $devicePairingId, $date, $time);
                 $inletHumidity = $this->getLatestSensorRecord(InletHumidityDetail::class, $devicePairingId, $date, $time);
@@ -634,7 +626,7 @@ class SensorDataService
                 $blower = $this->getLatestSensorRecord(BlowerDetail::class, $devicePairingId, $date, $time);
                 $airFlow = $this->getLatestSensorRecord(AirFlowDetail::class, $devicePairingId, $date, $time);
                 
-                $dataArr = [
+                $deviceSensorData[$devicePairingId] = [
                     'inlet_temperature' => $burnerTemp?->inlet_temperature_value,
                     'inlet_humidity' => $inletHumidity?->inlet_humidity_value,
                     'agitator_value' => $agitator?->agitator_value,
@@ -643,13 +635,6 @@ class SensorDataService
                     'blower_status' => $blower?->blower_status,
                     'air_flow_value' => $airFlow?->air_flow_value,
                 ];
-                $deviceSensorData[$deviceId] = $dataArr;
-                if ($pairing->iot_partner_id) {
-                    $deviceSensorData[$pairing->iot_partner_id] = $dataArr;
-                }
-                if ($pairing->iotPartner?->iot_device_id) {
-                    $deviceSensorData[$pairing->iotPartner->iot_device_id] = $dataArr;
-                }
             }
         }
         

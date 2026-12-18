@@ -642,6 +642,7 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://js.pusher.com/7.2/pusher.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 
 <script>
     // ============================================
@@ -676,6 +677,13 @@
 
     let channel = null;
     let pusherClient = null;
+    let mqttClient = null;
+    const mqttBrokerHost = '{{ env('MQTT_BROKER', 'broker.hivemq.com') }}';
+    let mqttLiveDeviceData = {};
+    let mqttSubscribedTopics = new Set();
+    let mqttTopicToPairingId = {};
+    let mqttDeviceTypes = {};
+    let hasMqttLiveMetrics = false;
     let wsConnected = false;
     let durationInterval = null;
     let autoPollingInterval = null;
@@ -749,6 +757,10 @@
             try { pusherClient.disconnect(); } catch(e) {}
             pusherClient = null;
         }
+        if (mqttClient) {
+            try { mqttClient.end(true); } catch(e) {}
+            mqttClient = null;
+        }
         if (window.Echo && dryerId) {
             try {
                 window.Echo.leaveChannel(`dryer.${dryerId}`);
@@ -778,7 +790,7 @@
     // WEBSOCKET LOGIC (HYBRID WEBSOCKET & POLLING)
     // ============================================
     function initWebSocket() {
-        const pusherKey = '{{ env('PUSHER_APP_KEY') }}';
+        const pusherKey = '{{ config('reverb.apps.apps.0.key') ?: env('REVERB_APP_KEY') ?: env('PUSHER_APP_KEY') }}';
         
         let eventBatch = [];
         let batchTimeout = null;
@@ -881,10 +893,14 @@
                 const mergedSensors = {};
                 dataArray.forEach(data => {
                     Object.keys(data).forEach(deviceId => {
-                        mergedSensors[deviceId] = data[deviceId];
+                        if (!mqttLiveDeviceData[deviceId]) {
+                            mergedSensors[deviceId] = data[deviceId];
+                        }
                     });
                 });
-                updateDeviceSensors(mergedSensors);
+                if (Object.keys(mergedSensors).length > 0) {
+                    updateDeviceSensors(mergedSensors);
+                }
             } else if (type === 'agitator_stats') {
                 updateAgitatorStats(dataArray[dataArray.length - 1]);
             } else if (type === 'dryer_completed') {
@@ -919,7 +935,9 @@
         if (now - lastUpdateTime < UPDATE_THROTTLE) return;
         lastUpdateTime = now;
         
-        updateMetrics(data);
+        if (!hasMqttLiveMetrics) {
+            updateMetrics(data);
+        }
         if (useToken) {
             addToChart(data);
             addToHistoryTable(data);
@@ -1406,7 +1424,11 @@
                 'Blower Status': 'Status Blower'
             };
             device.sensor_data_structure.forEach(sensor => {
-                const val = formatSensorValue(device.latest_values[sensor.key], sensor.key);
+                const liveOverride = mqttLiveDeviceData[device.id];
+                const rawVal = (liveOverride && liveOverride[sensor.key] !== undefined)
+                    ? liveOverride[sensor.key]
+                    : device.latest_values[sensor.key];
+                const val = formatSensorValue(rawVal, sensor.key);
                 const displayName = sensorNameMap[sensor.name] || sensor.name;
                 sensorsHtml += `
                     <div class="bg-white rounded-lg p-2.5 text-center border border-gray-100 shadow-2xs">
@@ -1443,6 +1465,116 @@
 
         domCache.devicesContainer.innerHTML = '';
         domCache.devicesContainer.appendChild(fragment);
+
+        initMqttForDevices(devices);
+    }
+
+    function initMqttForDevices(devices) {
+        if (typeof mqtt === 'undefined' || !devices || devices.length === 0) return;
+        if (!['on going', 'ongoing', 'pending'].includes(dryerStatus)) return;
+
+        const pendingTopics = [];
+        devices.forEach(device => {
+            if (!device.id || !device.iot_device_id || !device.iot_partner_id || !device.iot_type_name) return;
+            const typeLower = String(device.iot_type_name).toLowerCase().trim();
+            const topicType = ['spr', 'sensor all-in-one'].includes(typeLower) ? 'spr' : (['spha', 'burner'].includes(typeLower) ? 'spha' : typeLower);
+            const topic = `proyek-dua/iot/sensor/${topicType}/${device.iot_device_id}/${device.iot_partner_id}/${device.id}`;
+            mqttTopicToPairingId[topic] = String(device.id);
+            mqttDeviceTypes[String(device.id)] = topicType;
+            if (!mqttSubscribedTopics.has(topic)) {
+                pendingTopics.push(topic);
+            }
+        });
+
+        if (!mqttClient) {
+            try {
+                const wsUrl = window.location.protocol === 'https:'
+                    ? `wss://${mqttBrokerHost}:8884/mqtt`
+                    : `ws://${mqttBrokerHost}:8000/mqtt`;
+                mqttClient = mqtt.connect(wsUrl, {
+                    clientId: `web_dryer_${dryerId}_${Math.random().toString(16).slice(2, 10)}`,
+                    clean: true,
+                    reconnectPeriod: 3000,
+                    connectTimeout: 10000
+                });
+
+                mqttClient.on('connect', () => {
+                    updateConnectionStatus(true);
+                    Object.keys(mqttTopicToPairingId).forEach(t => {
+                        mqttClient.subscribe(t, { qos: 0 });
+                        mqttSubscribedTopics.add(t);
+                    });
+                });
+
+                mqttClient.on('message', (topic, message) => {
+                    const pairingId = mqttTopicToPairingId[topic];
+                    if (!pairingId) return;
+                    let payload = null;
+                    try {
+                        payload = JSON.parse(message.toString());
+                    } catch (e) {
+                        return;
+                    }
+                    if (!payload || typeof payload !== 'object') return;
+
+                    const type = mqttDeviceTypes[pairingId];
+                    const liveObj = {};
+                    if (type === 'spr') {
+                        if (payload.moisture !== undefined) liveObj.moisture = payload.moisture;
+                        if (payload.grain_temperature !== undefined) liveObj.grain_temperature = payload.grain_temperature;
+                        if (payload.room_temperature !== undefined) liveObj.room_temperature = payload.room_temperature;
+                        if (payload.room_humidity !== undefined) liveObj.room_humidity = payload.room_humidity;
+                    } else {
+                        if (payload.inlet_temperature !== undefined) liveObj.inlet_temperature = payload.inlet_temperature;
+                        if (payload.inlet_humidity !== undefined) liveObj.inlet_humidity = payload.inlet_humidity;
+                        if (payload.agitator_value !== undefined) liveObj.agitator_value = payload.agitator_value;
+                        if (payload.agitator_status !== undefined) liveObj.agitator_status = payload.agitator_status;
+                        if (payload.blower_value !== undefined) liveObj.blower_value = payload.blower_value;
+                        if (payload.blower_status !== undefined) liveObj.blower_status = payload.blower_status;
+                        if (payload.air_flow_value !== undefined) liveObj.air_flow_value = payload.air_flow_value;
+                    }
+
+                    mqttLiveDeviceData[pairingId] = Object.assign({}, mqttLiveDeviceData[pairingId] || {}, liveObj);
+                    updateDeviceSensors({ [pairingId]: liveObj });
+                    updateTopMetricsFromMqtt();
+                });
+
+                mqttClient.on('error', (err) => {
+                    console.warn('[MQTT Live] Error:', err?.message || err);
+                });
+            } catch (e) {
+                console.warn('[MQTT Live] Setup failed:', e);
+            }
+        } else if (mqttClient.connected && pendingTopics.length > 0) {
+            pendingTopics.forEach(t => {
+                mqttClient.subscribe(t, { qos: 0 });
+                mqttSubscribedTopics.add(t);
+            });
+        }
+    }
+
+    function updateTopMetricsFromMqtt() {
+        const avgOf = (key) => {
+            const vals = Object.values(mqttLiveDeviceData)
+                .map(d => d[key])
+                .filter(v => v !== null && v !== undefined && v !== '' && !isNaN(parseFloat(v)))
+                .map(v => parseFloat(v));
+            if (vals.length === 0) return null;
+            return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
+        };
+
+        const metrics = {
+            moisture_avg: avgOf('moisture'),
+            grain_temperature_avg: avgOf('grain_temperature'),
+            room_temperature_avg: avgOf('room_temperature'),
+            room_humidity_avg: avgOf('room_humidity'),
+            inlet_temperature_avg: avgOf('inlet_temperature')
+        };
+
+        if (Object.values(metrics).some(v => v !== null)) {
+            hasMqttLiveMetrics = true;
+            updateMetrics(metrics);
+        }
     }
 
     function updateDeviceSensors(sensorsData) {
@@ -1684,7 +1816,7 @@
                     domCache.actionButtons.innerHTML = '';
                 }
                 
-                if (data.latest_data) updateMetrics(data.latest_data);
+                if (data.latest_data && !hasMqttLiveMetrics) updateMetrics(data.latest_data);
                 if (useToken && data.chart_data && data.chart_data.length > 0) initializeChartData(data.chart_data);
                 if (data.paired_devices) renderInstalledDevices(data.paired_devices);
                 if (data.agitator_stats) updateAgitatorStats(data.agitator_stats);

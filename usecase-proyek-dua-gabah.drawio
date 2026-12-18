@@ -1,0 +1,316 @@
+<mxfile host="app.diagrams.net" modified="2026-12-16T11:20:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="usecase-proyek-dua-gabah" name="Use Case - Proyek Dua Gabah">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="1340" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== SYSTEM BOUNDARY ==================== -->
+        <mxCell id="sys_boundary" value="Sistem IoT Pengeringan Gabah (Proyek Dua Gabah)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontStyle=1;fontSize=16;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=2;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="220" y="30" width="960" height="1250" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== MODULE GROUPS ==================== -->
+        <mxCell id="grp_auth" value="Autentikasi" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontStyle=1;fontSize=12;fillColor=#EEF2FF;strokeColor=#6366F1;dashed=1;spacingLeft=10;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="245" y="75" width="910" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="grp_admin" value="Modul Admin" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontStyle=1;fontSize=12;fillColor=#EFF6FF;strokeColor=#3B82F6;dashed=1;spacingLeft=10;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="245" y="200" width="615" height="380" as="geometry" />
+        </mxCell>
+
+        <mxCell id="grp_superadmin" value="Modul Super Admin" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontStyle=1;fontSize=12;fillColor=#FAF5FF;strokeColor=#9333EA;dashed=1;spacingLeft=10;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="880" y="200" width="275" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="grp_client" value="Modul Client (Pemilik RMU) &amp; Integrasi IoT" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontStyle=1;fontSize=12;fillColor=#ECFDF5;strokeColor=#10B981;dashed=1;spacingLeft=10;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="245" y="605" width="910" height="650" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ACTORS ==================== -->
+        <mxCell id="actor_admin" value="Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="75" y="340" width="40" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor_client" value="Client&#xa;(Pemilik RMU)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#D1FAE5;strokeColor=#047857;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="75" y="870" width="40" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor_superadmin" value="Super Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#F3E8FF;strokeColor=#7E22CE;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1285" y="245" width="40" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor_iot" value="Perangkat IoT /&#xa;ESP32 (MQTT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FEF3C7;strokeColor=#D97706;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1285" y="845" width="40" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== USE CASES: AUTENTIKASI ==================== -->
+        <mxCell id="uc_register" value="Registrasi Akun Client (RMU)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="290" y="107" width="215" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_login" value="Login &amp; Logout" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=1.5;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="605" y="107" width="215" height="54" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== USE CASES: ADMIN ==================== -->
+        <mxCell id="uc_admin_dash" value="Lihat Dashboard Admin" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="238" width="255" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_admin_profile" value="Kelola Profil &amp; Pengaturan Tema" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="310" width="255" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_admin_users" value="Kelola Pengguna (CRUD User)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="382" width="255" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_admin_master" value="Kelola Data Master IoT&#xa;(Kategori, Tipe, Device, Partner, Gabah)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="454" width="255" height="66" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_admin_token" value="Kelola Saldo Token Client&#xa;(Add, Deduct, Set, Bulk Add)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="565" y="238" width="265" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_admin_ml" value="Kelola Model Machine Learning&#xa;(CRUD &amp; Set Default Model)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="565" y="314" width="265" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_admin_threshold" value="Kelola Tipe Operasi &amp; Threshold&#xa;(Agitator &amp; Blower)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="565" y="390" width="265" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_admin_claim" value="Kelola Klaim Perangkat IoT&#xa;(Device Claim &amp; Web Admin)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="565" y="468" width="265" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== USE CASES: SUPER ADMIN ==================== -->
+        <mxCell id="uc_sa_dash" value="Lihat Dashboard Super Admin&#xa;(Statistik User, Device, Klaim &amp; Log)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="898" y="250" width="240" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== USE CASES: CLIENT & IOT ==================== -->
+        <mxCell id="uc_client_dash" value="Lihat Dashboard &amp; Monitoring&#xa;Dryer Realtime" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="645" width="240" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_client_profile" value="Kelola Profil &amp; Data RMU" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="720" width="240" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_client_address" value="Kelola Alamat&#xa;(Integrasi RajaOngkir)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="788" width="240" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_client_warehouse" value="Kelola Gudang (Warehouse)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="860" width="240" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_client_bed" value="Kelola Bed Dryer" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="928" width="240" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_client_dryer" value="Kelola Proses Pengeringan&#xa;Gabah (Dryer)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.8;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="1015" width="240" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_client_calib" value="Kalibrasi Sensor &amp; Aktuator&#xa;(Kadar Air Mode A/B, Agitator, Blower)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="1145" width="250" height="66" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_client_pair" value="Kelola Pairing Perangkat IoT&#xa;(Pair, Unpair, Quick Pair)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="580" y="655" width="250" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_client_status" value="Pantau Status, Grafik &amp; Log&#xa;Perangkat IoT (Export)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="580" y="750" width="250" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_dryer_target" value="Kirim Target Kadar Air&#xa;ke Perangkat" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="605" y="925" width="230" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_dryer_monitor" value="Monitoring Sensor &amp; Estimasi&#xa;Pengeringan (WebSocket + ML)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="605" y="1018" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_dryer_finish" value="Hentikan / Selesaikan Pengeringan&#xa;&amp; Input Berat Akhir" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="605" y="1115" width="230" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_iot_telemetry" value="Kirim Data Sensor &amp; Status&#xa;Presence via MQTT" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="895" y="845" width="235" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ASSOCIATIONS: AUTH ==================== -->
+        <mxCell id="e_admin_login" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_register" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_register">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="165" y="600" />
+              <mxPoint x="165" y="134" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_client_login" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_login">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="610" />
+              <mxPoint x="190" y="185" />
+              <mxPoint x="570" y="185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sa_login" style="endArrow=none;html=1;rounded=0;strokeColor=#475569;strokeWidth=1.2;" edge="1" parent="1" source="actor_superadmin" target="uc_login">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1215" y="134" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== ASSOCIATIONS: ADMIN ==================== -->
+        <mxCell id="e_admin_dash" style="endArrow=none;html=1;rounded=0;strokeColor=#2563EB;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_admin_dash">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_admin_profile" style="endArrow=none;html=1;rounded=0;strokeColor=#2563EB;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_admin_profile">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_admin_users" style="endArrow=none;html=1;rounded=0;strokeColor=#2563EB;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_admin_users">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_admin_master" style="endArrow=none;html=1;rounded=0;strokeColor=#2563EB;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_admin_master">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_admin_token" style="endArrow=none;html=1;rounded=0;strokeColor=#2563EB;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_admin_token">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="235" y="220" />
+              <mxPoint x="545" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_admin_ml" style="endArrow=none;html=1;rounded=0;strokeColor=#2563EB;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_admin_ml">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="545" y="343" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_admin_threshold" style="endArrow=none;html=1;rounded=0;strokeColor=#2563EB;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_admin_threshold">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="545" y="419" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_admin_claim" style="endArrow=none;html=1;rounded=0;strokeColor=#2563EB;strokeWidth=1.2;" edge="1" parent="1" source="actor_admin" target="uc_admin_claim">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="235" y="545" />
+              <mxPoint x="545" y="545" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== ASSOCIATIONS: SUPER ADMIN ==================== -->
+        <mxCell id="e_sa_dash" style="endArrow=none;html=1;rounded=0;strokeColor=#9333EA;strokeWidth=1.2;" edge="1" parent="1" source="actor_superadmin" target="uc_sa_dash">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ASSOCIATIONS: CLIENT ==================== -->
+        <mxCell id="e_client_dash" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_dash">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_profile" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_profile">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_address" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_address">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_warehouse" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_warehouse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_bed" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_bed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_dryer" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_dryer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_calib" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_calib">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_client_pair" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_pair">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="235" y="630" />
+              <mxPoint x="550" y="630" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_client_status" style="endArrow=none;html=1;rounded=0;strokeColor=#059669;strokeWidth=1.2;" edge="1" parent="1" source="actor_client" target="uc_client_status">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="545" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== INCLUDE & EXTEND RELATIONS ==================== -->
+        <mxCell id="e_inc_target" value="«include»" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#0F766E;fontSize=10;fontStyle=2;labelBackgroundColor=#ECFDF5;" edge="1" parent="1" source="uc_client_dryer" target="uc_dryer_target">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_inc_monitor" value="«include»" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#0F766E;fontSize=10;fontStyle=2;labelBackgroundColor=#ECFDF5;" edge="1" parent="1" source="uc_client_dryer" target="uc_dryer_monitor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ext_finish" value="«extend»" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#B45309;fontSize=10;fontStyle=2;labelBackgroundColor=#ECFDF5;" edge="1" parent="1" source="uc_dryer_finish" target="uc_client_dryer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ASSOCIATIONS: PERANGKAT IOT / ESP32 (MQTT) ==================== -->
+        <mxCell id="e_iot_telemetry" style="endArrow=none;html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.4;" edge="1" parent="1" source="uc_iot_telemetry" target="actor_iot">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_iot_claim" style="endArrow=none;html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.2;" edge="1" parent="1" source="uc_admin_claim" target="actor_iot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1205" y="499" />
+              <mxPoint x="1205" y="860" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_iot_pair" style="endArrow=none;html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.2;" edge="1" parent="1" source="uc_client_pair" target="actor_iot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1190" y="685" />
+              <mxPoint x="1190" y="870" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_iot_target" style="endArrow=none;html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.2;" edge="1" parent="1" source="uc_dryer_target" target="actor_iot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1190" y="953" />
+              <mxPoint x="1190" y="895" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_iot_calib" style="endArrow=none;html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.2;" edge="1" parent="1" source="uc_client_calib" target="actor_iot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1205" y="1215" />
+              <mxPoint x="1205" y="910" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_telemetry_monitor" value="«include»" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#D97706;fontSize=10;fontStyle=2;labelBackgroundColor=#ECFDF5;" edge="1" parent="1" source="uc_dryer_monitor" target="uc_iot_telemetry">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -7,12 +7,12 @@
 #include <SPI.h>
 #include <math.h>
 
-// ==================== KONFIGURASI DEVICE (SPHA 2 WITH WEB DATA) ====================
+// ==================== KONFIGURASI DEVICE (SPHA 2 WITH REAL BLOWER SENSOR) ====================
 const char* mqtt_broker = "broker.hivemq.com";
 const int mqtt_port = 1883;
 const char* iot_type = "spha";
-const char* device_id = "3";
-const char* device_name = "sri_pmn_test01_001";
+const char* device_id = "7";
+const char* device_name = "sri_spha_testingperg_007";
 
 // ==================== KONFIGURASI MAX31865 (SUHU INLET) ====================
 #define RTD_CS    21   // Chip Select (CS)
@@ -48,10 +48,14 @@ const byte digitPatterns[11] = {
   B1111111   // 10 = semua mati
 };
 
+// ==================== KONFIGURASI LED WIFI ====================
+#define LED_WIFI 12   // LED indikator WiFi
+
+
 // ==================== KONFIGURASI SENSOR ARUS AC ====================
-const int PIN_AC_BLOWER    = 34; // Pin ADC Blower
-const int PIN_AC_AGITATOR1 = 35; // Pin ADC Agitator 1
-const int PIN_AC_AGITATOR2 = 32; // Pin ADC Agitator 2
+const int PIN_AC_BLOWER    = 34; // Pin ADC Blower (Sensor Asli)
+const int PIN_AC_AGITATOR1 = 35; // Pin ADC Agitator 1 (Bypass -> Kirim 0)
+const int PIN_AC_AGITATOR2 = 32; // Pin ADC Agitator 2 (Bypass -> Kirim 0)
 
 #define ACTectionRange 100.0        // Model SCT-013 (100A)
 #define VREF 3.3                  // Tegangan referensi ESP32 ADC
@@ -112,6 +116,12 @@ const unsigned long DEVICE_STATUS_INTERVAL_MS = 1000;
 const unsigned long SENSOR_INTERVAL_MS = 5000;       // 5 detik telemetry MQTT
 const unsigned long DEBUG_INTERVAL_MS = 60000;
 const unsigned long RECONNECT_INTERVAL_MS = 5000;
+
+// ==================== LED INDICATOR STATE ====================
+unsigned long lastLEDBlinkTime = 0;
+bool ledState = LOW;
+const unsigned long LED_BLINK_INTERVAL = 500; // Interval kedap-kedip 500ms
+
 
 // ==================== AKUMULATOR SENSOR (50 SAMPEL PER 5 DETIK) ====================
 int sampleCount = 0;
@@ -192,6 +202,8 @@ void loadWifiConfig();
 void setupWiFiFromPreferences();
 void handleWifiConfiguration(String input);
 void updateSubscriptions();
+void updateLEDIndicator();
+
 
 // Hardware Sensor & Display Functions
 float readACCurrentValue(int pin);
@@ -297,16 +309,15 @@ void sampleHardwareSensors100ms() {
         validInletCount++;
     }
 
-    // 2. Blower (Bypass membaca sensor fisik -> tetapkan nilai 0.0)
-    sumBlowerCurrent += 0.0;
+    // 2. Sampel Arus Blower (Pin 34) - Menggunakan sensor asli (ac.ino)
+    float currBlower = readACCurrentValue(PIN_AC_BLOWER);
+    sumBlowerCurrent += currBlower;
     validBlowerCount++;
 
-    // 3. Sampel Arus Agitator 1 (Pin 35) - Menggunakan kode murni dari Sensor AC/ac.ino
-    float currAgit1 = readACCurrentValue(PIN_AC_AGITATOR1);
-    sumAgitator1Current += currAgit1;
+    // 3. Agitator 1 & 2 (Bypass membaca sensor fisik -> tetapkan nilai 0.0)
+    sumAgitator1Current += 0.0;
     validAgitator1Count++;
 
-    // 4. Agitator 2 (Bypass membaca sensor fisik -> tetapkan nilai 0.0)
     sumAgitator2Current += 0.0;
     validAgitator2Count++;
 
@@ -326,15 +337,15 @@ void sampleHardwareSensors100ms() {
             tampilkanNilaiSevenSegment(-1);
         }
 
-        // Rata-Rata Blower (Tidak membaca sensor -> selalu 0.0 A & Status false)
-        latestBlowerValue = 0.0;
+        // Rata-Rata Blower (Sensor Asli Pin 34)
+        latestBlowerValue = (validBlowerCount > 0) ? (sumBlowerCurrent / validBlowerCount) : 0.0;
         isBlowerValid = true;
-        isBlowerStatus = false;
+        isBlowerStatus = (latestBlowerValue > currentThreshold);
 
-        // Rata-Rata Agitator (Agitator 1 murni dari Sensor AC/ac.ino, Agitator 2 = 0.0)
-        latestAgitatorValue = (validAgitator1Count > 0) ? (sumAgitator1Current / validAgitator1Count) : 0.0;
+        // Rata-Rata Agitator (Tidak membaca sensor -> selalu 0.0 A & Status false)
+        latestAgitatorValue = 0.0;
         isAgitatorValid = true;
-        isAgitatorStatus = (latestAgitatorValue > currentThreshold);
+        isAgitatorStatus = false;
 
         // Reset Akumulator untuk 5 Detik Berikutnya
         sampleCount = 0;
@@ -359,7 +370,7 @@ void setup() {
     delay(1000);
     
     Serial.println("\n==========================================");
-    Serial.println("ESP32 SPHA2 - SAMPLING 100MS, RATA-RATA 5S");
+    Serial.println("ESP32 SPHA2 (BLOWER SENSOR) - SAMPLING 100MS, RATA-RATA 5S");
     Serial.println("==========================================\n");
     
     Serial.printf("📱 Device Name: %s\n", device_name);
@@ -381,7 +392,13 @@ void setup() {
     pinMode(PIN_AC_BLOWER, INPUT);
     pinMode(PIN_AC_AGITATOR1, INPUT);
     pinMode(PIN_AC_AGITATOR2, INPUT);
-    Serial.println("✅ Sensor Arus AC Blower (Pin 34) & Agitator (Pin 35, Pin 32) Siap");
+    Serial.println("✅ Sensor Arus AC Blower (Pin 34) Siap | Agitator 1 & 2 (Pin 35, 32) Bypass (0.0A)");
+
+    // Config Pin LED WiFi
+    pinMode(LED_WIFI, OUTPUT);
+    digitalWrite(LED_WIFI, LOW);
+    Serial.println("✅ LED WiFi Indikator Siap (Pin 12)");
+
 
     // Konfigurasi Pin Seven Segment (1 Modul x 3 Digit)
     pinMode(SDI_PIN, OUTPUT);
@@ -537,6 +554,29 @@ void maintainWiFiConnection() {
         }
     }
 }
+
+// ==================== LED INDICATOR LOGIC ====================
+void updateLEDIndicator() {
+    bool wifiConnected = (WiFi.status() == WL_CONNECTED);
+    bool mqttConnected = mqttClient.connected();
+
+    if (wifiConnected && mqttConnected) {
+        // Terhubung ke WiFi DAN Broker MQTT -> Nyala terus-menerus
+        digitalWrite(LED_WIFI, HIGH);
+    } else if (wifiConnected && !mqttConnected) {
+        // Terhubung ke WiFi tetapi TIDAK terhubung ke Broker MQTT -> Kedap-kedip (blinking)
+        unsigned long currentMillis = millis();
+        if (currentMillis - lastLEDBlinkTime >= LED_BLINK_INTERVAL) {
+            lastLEDBlinkTime = currentMillis;
+            ledState = !ledState;
+            digitalWrite(LED_WIFI, ledState);
+        }
+    } else {
+        // Tidak terhubung ke WiFi -> LED Mati
+        digitalWrite(LED_WIFI, LOW);
+    }
+}
+
 
 // ==================== MQTT CONNECTION ====================
 
@@ -994,18 +1034,18 @@ void sendSensorDataPeriodic() {
     // 3. Suhu Burner (MAX31865 digunakan untuk Suhu Inlet -> Burner Temp null)
     doc["burner_temperature"] = nullptr;
 
-    // 4. Agitator Rata-Rata Value & Status (2x AC Sensors: Pin 35 & Pin 32)
-    if (isAgitatorValid) {
-        doc["agitator_value"] = round(latestAgitatorValue * 100.0) / 100.0;
-        doc["agitator_status"] = isAgitatorStatus;
-    } else {
-        doc["agitator_value"] = nullptr;
-        doc["agitator_status"] = nullptr;
-    }
+    // 4. Agitator Rata-Rata Value & Status (Bypass -> kirim 0.0 & false)
+    doc["agitator_value"] = 0.0;
+    doc["agitator_status"] = false;
 
-    // 5. Blower Value & Status (Bypass sensor -> kirim data 0.0 & false)
-    doc["blower_value"] = 0.0;
-    doc["blower_status"] = false;
+    // 5. Blower Value & Status (Sensor Arus AC Pin 34)
+    if (isBlowerValid) {
+        doc["blower_value"] = round(latestBlowerValue * 100.0) / 100.0;
+        doc["blower_status"] = isBlowerStatus;
+    } else {
+        doc["blower_value"] = nullptr;
+        doc["blower_status"] = nullptr;
+    }
 
     // 6. Air Flow Value (Tidak digunakan -> kirim null)
     doc["air_flow_value"] = nullptr;
@@ -1020,10 +1060,9 @@ void sendSensorDataPeriodic() {
     serializeJson(doc, output);
     
     if (mqttClient.publish(sensorTopic.c_str(), output.c_str(), false)) {
-        Serial.printf("📡 SPHA2 Telemetry Sent (Rata-rata 5s): Inlet: %s°C | Blower: %s (%.2fA) | Agitator: %s (%.2fA)\n",
+        Serial.printf("📡 SPHA2 Telemetry Sent (Rata-rata 5s): Inlet: %s°C | Blower: %s (%.2fA) | Agitator: OFF (0.00A)\n",
                       isInletValid ? String(latestInletTemp, 2).c_str() : "NULL",
-                      isBlowerValid ? (isBlowerStatus ? "ON" : "OFF") : "NULL", latestBlowerValue,
-                      isAgitatorValid ? (isAgitatorStatus ? "ON" : "OFF") : "NULL", latestAgitatorValue);
+                      isBlowerValid ? (isBlowerStatus ? "ON" : "OFF") : "NULL", latestBlowerValue);
     }
 }
 
@@ -1183,7 +1222,7 @@ void showStatus() {
     Serial.println("╠══════════════════════════════════════════════════════════════╣");
     Serial.printf("║ 🌡️  Inlet Temp (Avg): %-42s ║\n", isInletValid ? (String(latestInletTemp, 2) + " °C").c_str() : "NULL / ERROR");
     Serial.printf("║ 💨 Blower Current(Avg): %-40s ║\n", isBlowerValid ? (String(latestBlowerValue, 3) + " A (" + (isBlowerStatus ? "ON" : "OFF") + ")").c_str() : "NULL / ERROR");
-    Serial.printf("║ 🔄 Agitator Total(Avg): %-40s ║\n", isAgitatorValid ? (String(latestAgitatorValue, 3) + " A (" + (isAgitatorStatus ? "ON" : "OFF") + ")").c_str() : "NULL / ERROR");
+    Serial.printf("║ 🔄 Agitator Total(Avg): %-40s ║\n", "0.000 A (OFF) [Bypassed]");
     Serial.println("╚══════════════════════════════════════════════════════════════╝\n");
 }
 
@@ -1220,24 +1259,24 @@ void processSerialCommands() {
 }
 
 // Helper untuk mengecek waktu pengiriman telemetry pas pada angka jam kelipatan 5 detik (00, 05, 10, 15, dst)
-static int lastSentSecondSPHA = -1;
-static unsigned long lastFallbackSendMillisSPHA = 0;
+static int lastSentSecondSPHA2 = -1;
+static unsigned long lastFallbackSendMillisSPHA2 = 0;
 
 bool isTimeToSendSensorData() {
     struct tm timeinfo;
     if (getLocalTime(&timeinfo, 0)) {
         int currentSec = timeinfo.tm_sec;
-        if (currentSec % 5 == 0 && currentSec != lastSentSecondSPHA) {
-            lastSentSecondSPHA = currentSec;
-            lastFallbackSendMillisSPHA = millis();
+        if (currentSec % 5 == 0 && currentSec != lastSentSecondSPHA2) {
+            lastSentSecondSPHA2 = currentSec;
+            lastFallbackSendMillisSPHA2 = millis();
             return true;
         }
         return false;
     } else {
         // Fallback jika NTP belum tersinkronisasi
         unsigned long now = millis();
-        if (now - lastFallbackSendMillisSPHA >= SENSOR_INTERVAL_MS) {
-            lastFallbackSendMillisSPHA = now;
+        if (now - lastFallbackSendMillisSPHA2 >= SENSOR_INTERVAL_MS) {
+            lastFallbackSendMillisSPHA2 = now;
             return true;
         }
         return false;
@@ -1251,6 +1290,8 @@ void loop() {
     
     processSerialCommands();
     maintainWiFiConnection();
+    updateLEDIndicator();
+
 
     // 1. Sampel sensor hardware setiap 100 ms
     if (now - lastHardwareSampleTime >= HARDWARE_SAMPLE_INTERVAL_MS) {

@@ -169,6 +169,7 @@
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://js.pusher.com/7.2/pusher.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 
     <script>
         // Configuration
@@ -199,6 +200,9 @@
 
         // WebSocket & Polling
         let pusherClient = null;
+        let mqttClient = null;
+        const mqttBrokerHost = '{{ env('MQTT_BROKER', 'broker.hivemq.com') }}';
+        let hasMqttLiveCards = false;
         let channel = null;
         let wsConnected = false;
         let autoPollingInterval = null;
@@ -235,6 +239,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             initChart();
             initWebSocket();
+            initMqttDirect();
             renderSensorGapsTable();
             loadInitialData();
             startAutoRefreshPolling();
@@ -256,6 +261,10 @@
             if (pusherClient) {
                 try { pusherClient.disconnect(); } catch(e) {}
                 pusherClient = null;
+            }
+            if (mqttClient) {
+                try { mqttClient.end(true); } catch(e) {}
+                mqttClient = null;
             }
             if (window.Echo && dryerId) {
                 try {
@@ -587,7 +596,7 @@
         }
 
         function initWebSocket() {
-            const pusherKey = '{{ env('PUSHER_APP_KEY') }}';
+            const pusherKey = '{{ config('reverb.apps.apps.0.key') ?: env('REVERB_APP_KEY') ?: env('PUSHER_APP_KEY') }}';
             const handleEvent = (event) => {
                 let payload = event;
                 if (typeof payload === 'string') {
@@ -653,6 +662,75 @@
             updateWSStatus(true);
         }
 
+        function initMqttDirect() {
+            if (typeof mqtt === 'undefined') return;
+            if (!['on going', 'ongoing', 'pending'].includes(dryerStatus)) return;
+            if (!iotDeviceId || !iotPartnerId || !devicePairingId) return;
+
+            const typeLower = String(iotTypeName).toLowerCase().trim();
+            const topicType = ['spr', 'sensor all-in-one'].includes(typeLower) ? 'spr' : (['spha', 'burner'].includes(typeLower) ? 'spha' : typeLower);
+            const topic = `proyek-dua/iot/sensor/${topicType}/${iotDeviceId}/${iotPartnerId}/${devicePairingId}`;
+
+            try {
+                const wsUrl = window.location.protocol === 'https:'
+                    ? `wss://${mqttBrokerHost}:8884/mqtt`
+                    : `ws://${mqttBrokerHost}:8000/mqtt`;
+                mqttClient = mqtt.connect(wsUrl, {
+                    clientId: `web_dev_${devicePairingId}_${Math.random().toString(16).slice(2, 10)}`,
+                    clean: true,
+                    reconnectPeriod: 3000,
+                    connectTimeout: 10000
+                });
+
+                mqttClient.on('connect', () => {
+                    updateWSStatus(true);
+                    mqttClient.subscribe(topic, { qos: 0 });
+                });
+
+                mqttClient.on('message', (msgTopic, message) => {
+                    if (msgTopic !== topic) return;
+                    let payload = null;
+                    try {
+                        payload = JSON.parse(message.toString());
+                    } catch (e) {
+                        return;
+                    }
+                    if (!payload || typeof payload !== 'object') return;
+
+                    hasMqttLiveCards = true;
+
+                    if (topicType === 'spr') {
+                        if (payload.moisture !== undefined) latestDataStore.moisture = payload.moisture;
+                        if (payload.grain_temperature !== undefined) latestDataStore.grain_temperature = payload.grain_temperature;
+                        if (payload.room_temperature !== undefined) latestDataStore.room_temperature = payload.room_temperature;
+                        if (payload.room_humidity !== undefined) latestDataStore.room_humidity = payload.room_humidity;
+                    } else {
+                        if (payload.inlet_temperature !== undefined) latestDataStore.inlet_temperature = payload.inlet_temperature;
+                        if (payload.inlet_humidity !== undefined) latestDataStore.inlet_humidity = payload.inlet_humidity;
+                        if (payload.agitator_value !== undefined) latestDataStore.agitator_value = payload.agitator_value;
+                        if (payload.agitator_status !== undefined) latestDataStore.agitator_status = payload.agitator_status;
+                        if (payload.blower_value !== undefined) latestDataStore.blower_value = payload.blower_value;
+                        if (payload.blower_status !== undefined) latestDataStore.blower_status = payload.blower_status;
+                        if (payload.air_flow_value !== undefined) latestDataStore.air_flow_value = payload.air_flow_value;
+                    }
+
+                    const now = new Date();
+                    latestDataStore.last_date = payload.date || now.toISOString().slice(0, 10);
+                    latestDataStore.last_time = formatTime(payload.time || now.toTimeString().slice(0, 8));
+                    lastReceivedPacketTime = now;
+
+                    // Hanya update kartu nilai live dari MQTT; grafik & tabel riwayat tetap mengikuti database
+                    updateStatisticsCards();
+                });
+
+                mqttClient.on('error', (err) => {
+                    console.warn('[MQTT Direct] Error:', err?.message || err);
+                });
+            } catch (e) {
+                console.warn('[MQTT Direct] Setup failed:', e);
+            }
+        }
+
         function updateWSStatus(connected) {
             const wsStatus = document.getElementById('ws_status');
             if (wsStatus) {
@@ -692,7 +770,7 @@
         }
 
         function handleDeviceSensors(sensorsData) {
-            if (!sensorsData) return;
+            if (!sensorsData || hasMqttLiveCards) return;
 
             let sensorData = sensorsData[devicePairingId] ||
                              sensorsData[String(devicePairingId)] ||
@@ -1169,25 +1247,27 @@
                     if (data.statistics) {
                         latestDataStore.total_records = data.statistics.total_records ?? 0;
 
-                        if (iotTypeName === 'spr' || iotTypeName === 'Spr' || iotTypeName === 'Sensor All-in-One') {
-                            latestDataStore.moisture = data.statistics.moisture ?? null;
-                            latestDataStore.grain_temperature = data.statistics.grain_temperature ?? null;
-                            latestDataStore.room_temperature = data.statistics.room_temperature ?? null;
-                            latestDataStore.room_humidity = data.statistics.room_humidity ?? null;
-                            latestDataStore.last_date = data.statistics.last_date ?? null;
-                            latestDataStore.last_time = formatTime(data.statistics.last_time);
-                        } else {
-                            latestDataStore.inlet_temperature = data.statistics.inlet_temperature ?? null;
-                            latestDataStore.inlet_humidity = data.statistics.inlet_humidity ?? null;
-                            latestDataStore.agitator_value = data.statistics.agitator_value ?? null;
-                            latestDataStore.agitator_status = data.statistics.agitator_status ?? null;
-                            latestDataStore.blower_value = data.statistics.blower_value ?? null;
-                            latestDataStore.blower_status = data.statistics.blower_status ?? null;
-                            latestDataStore.air_flow_value = data.statistics.air_flow_value ?? null;
-                            latestDataStore.last_date = data.statistics.last_date ?? null;
-                            latestDataStore.last_time = formatTime(data.statistics.last_time);
+                        if (!hasMqttLiveCards) {
+                            if (iotTypeName === 'spr' || iotTypeName === 'Spr' || iotTypeName === 'Sensor All-in-One') {
+                                latestDataStore.moisture = data.statistics.moisture ?? null;
+                                latestDataStore.grain_temperature = data.statistics.grain_temperature ?? null;
+                                latestDataStore.room_temperature = data.statistics.room_temperature ?? null;
+                                latestDataStore.room_humidity = data.statistics.room_humidity ?? null;
+                                latestDataStore.last_date = data.statistics.last_date ?? null;
+                                latestDataStore.last_time = formatTime(data.statistics.last_time);
+                            } else {
+                                latestDataStore.inlet_temperature = data.statistics.inlet_temperature ?? null;
+                                latestDataStore.inlet_humidity = data.statistics.inlet_humidity ?? null;
+                                latestDataStore.agitator_value = data.statistics.agitator_value ?? null;
+                                latestDataStore.agitator_status = data.statistics.agitator_status ?? null;
+                                latestDataStore.blower_value = data.statistics.blower_value ?? null;
+                                latestDataStore.blower_status = data.statistics.blower_status ?? null;
+                                latestDataStore.air_flow_value = data.statistics.air_flow_value ?? null;
+                                latestDataStore.last_date = data.statistics.last_date ?? null;
+                                latestDataStore.last_time = formatTime(data.statistics.last_time);
+                            }
+                            updateStatisticsCards();
                         }
-                        updateStatisticsCards();
                     }
 
                     if (data.chart_data && data.chart_data.length > 0) {
@@ -1560,7 +1640,7 @@
             if (liveTickerInterval) clearInterval(liveTickerInterval);
 
             liveTickerInterval = setInterval(() => {
-                if (dryerStatus !== 'ongoing' && dryerStatus !== 'pending') return;
+                if (dryerStatus !== 'on going' && dryerStatus !== 'ongoing' && dryerStatus !== 'pending') return;
 
                 const now = new Date();
 

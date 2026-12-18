@@ -470,7 +470,7 @@ class MoistureExponentialCalibrationService
      */
     public function resolveLatestMedianAdc(IotPartner $iotPartner): ?float
     {
-        $pairingIds = $iotPartner->devicePairings()->pluck('id');
+        $pairingIds = $iotPartner->allDevicePairings()->pluck('id');
         if ($pairingIds->isEmpty()) {
             return null;
         }

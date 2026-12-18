@@ -21,8 +21,8 @@ BluetoothSerial SerialBT;
 const char* mqtt_broker = "broker.hivemq.com";
 const int mqtt_port = 1883;
 const char* iot_type = "spr";
-const char* device_id = "2";
-const char* device_name = "sri_tmb_test400_002";
+const char* device_id = "5";
+const char* device_name = "test_spr_15_12_2026_01";
 
 // ==================== KONFIGURASI SHT31 ====================
 #define SHT_ADDR1 0x44
