@@ -609,17 +609,17 @@
         <div class="flex-1 flex flex-col overflow-hidden">
             <!-- Modern Header Navbar -->
             <header class="bg-white/95 backdrop-blur-md border-b border-[#E5E9E2] sticky top-0 z-30 transition-colors duration-200">
-                <div class="flex justify-between items-center px-4 py-4 lg:px-8">
+                <div class="flex justify-between items-center gap-2 px-4 py-4 lg:px-8">
                     <!-- Page Title -->
-                    <div class="flex items-center space-x-3">
+                    <div class="flex items-center space-x-3 min-w-0">
                         <div class="lg:hidden">
                             <button id="menu-toggle"
                                 class="w-10 h-10 bg-[#F4F6F1] hover:bg-[#EBF5FA] text-[#1C6B98] border border-[#E5E9E2] rounded-xl flex items-center justify-center shadow-sm active:scale-95 transition-all focus:outline-none shrink-0" aria-label="Toggle Menu">
                                 <span class="material-symbols-outlined text-xl">menu</span>
                             </button>
                         </div>
-                        <div>
-                            <h1 class="text-xl lg:text-2xl font-extrabold text-[#1C6B98] tracking-tight">
+                        <div class="min-w-0">
+                            <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-[#1C6B98] tracking-tight truncate">
                                 @yield('header', 'Dashboard Client')
                             </h1>
                             <p class="text-xs text-[#60706B] mt-0.5 hidden sm:block">
@@ -629,7 +629,27 @@
                     </div>
 
                     <!-- Right Side Header Actions -->
-                    <div class="flex items-center space-x-3 sm:space-x-4">
+                    @php
+                        $laravelTimezone = config('app.timezone', 'Asia/Jakarta');
+                        $laravelTzLabel = match ($laravelTimezone) {
+                            'Asia/Jakarta', 'Asia/Pontianak' => 'WIB',
+                            'Asia/Makassar', 'Asia/Ujung_Pandang' => 'WITA',
+                            'Asia/Jayapura' => 'WIT',
+                            default => now()->format('T'),
+                        };
+                    @endphp
+                    <div class="flex items-center space-x-2 sm:space-x-3.5 shrink-0">
+                        <!-- Laravel Server Time -->
+                        <div class="h-9 px-2.5 sm:px-3 rounded-xl bg-[#F4F6F1] dark:bg-[#1B3042] border border-[#E5E9E2] dark:border-[#243B4D] flex items-center gap-1.5 shadow-2xs select-none transition-colors"
+                            title="Waktu Server Laravel ({{ $laravelTimezone }})">
+                            <span class="material-symbols-outlined text-[17px] text-[#1C6B98] dark:text-[#72B9DE] hidden sm:inline-block">schedule</span>
+                            <span id="client-server-time"
+                                data-server-epoch-ms="{{ (int) round(microtime(true) * 1000) }}"
+                                data-server-tz="{{ $laravelTimezone }}"
+                                class="text-xs sm:text-[13px] font-bold text-[#1A2421] tabular-nums tracking-tight">{{ now()->format('H:i:s') }}</span>
+                            <span class="text-[10px] font-bold text-[#1C6B98] bg-[#EBF5FA] px-1.5 py-0.5 rounded-md leading-none">{{ $laravelTzLabel }}</span>
+                        </div>
+
                         <!-- Dark Mode Toggle -->
                         <button type="button" id="client-theme-toggle"
                             class="w-9 h-9 rounded-xl bg-[#F4F6F1] dark:bg-[#1B3042] border border-[#E5E9E2] dark:border-[#243B4D] text-[#1C6B98] dark:text-[#F6C430] hover:bg-[#EBF5FA] dark:hover:bg-[#243B4D] transition-all flex items-center justify-center shadow-2xs active:scale-95"
@@ -992,6 +1012,42 @@
         }, {
             passive: false
         });
+
+        // Laravel Server Time Clock
+        (function() {
+            const timeEl = document.getElementById('client-server-time');
+            if (!timeEl) return;
+
+            const baseEpochMs = Number(timeEl.dataset.serverEpochMs) || Date.now();
+            const serverTz = timeEl.dataset.serverTz || 'Asia/Jakarta';
+            const basePerfMs = performance.now();
+
+            let formatter;
+            try {
+                formatter = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: serverTz,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hourCycle: 'h23',
+                });
+            } catch (e) {
+                formatter = new Intl.DateTimeFormat('en-GB', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hourCycle: 'h23',
+                });
+            }
+
+            function tickServerClock() {
+                const nowMs = baseEpochMs + (performance.now() - basePerfMs);
+                timeEl.textContent = formatter.format(new Date(nowMs));
+            }
+
+            tickServerClock();
+            setInterval(tickServerClock, 1000);
+        })();
 
         // Client Dark Mode Toggle
         (function() {
