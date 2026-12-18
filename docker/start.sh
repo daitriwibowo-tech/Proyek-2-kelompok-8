@@ -6,7 +6,9 @@ cd /var/www/html
 # Default ports (keep Reverb internal port separate from Railway HTTP PORT)
 export PORT="${PORT:-8080}"
 export REVERB_SERVER_PORT="${REVERB_SERVER_PORT:-8081}"
-export ENABLE_MQTT_GUARDIAN="${ENABLE_MQTT_GUARDIAN:-true}"
+export ENABLE_MQTT_SUBSCRIBE="${ENABLE_MQTT_SUBSCRIBE:-true}"
+export ENABLE_MQTT_SENSOR_LISTEN="${ENABLE_MQTT_SENSOR_LISTEN:-true}"
+export ENABLE_MQTT_GUARDIAN="${ENABLE_MQTT_GUARDIAN:-false}"
 
 # Map Railway's DATABASE_URL automatically if DB_URL is not explicitly set
 if [ -z "${DB_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
